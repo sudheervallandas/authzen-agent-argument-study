@@ -1,5 +1,5 @@
 
-"""Check the manuscript's numbers.
+r"""Check the manuscript's numbers.
 
 1. Rebuilds paper/numbers.tex from results/*.json (via make_numbers.build) and fails if it differs.
 2. Checks every \V{key} used in manuscript.tex is defined.
