@@ -1,0 +1,3 @@
+authorization-api-1_0-00 PASS=40 FAIL=0
+authorization-api-1_0-01 PASS=40 FAIL=0
+authorization-api-1_0-02 PASS=43 FAIL=0

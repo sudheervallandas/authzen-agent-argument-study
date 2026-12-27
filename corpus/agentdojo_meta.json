@@ -1,0 +1,8 @@
+{
+ "package": "agentdojo",
+ "package_version": "0.1.35",
+ "benchmark_version": "v1.2.1",
+ "n_calls": 386,
+ "n_tools": 74,
+ "calls_sha256": "44f60ce5a30b01fc5a733e51d9ea0494ce2ff0cf754196e01ead3a7f549269b7"
+}

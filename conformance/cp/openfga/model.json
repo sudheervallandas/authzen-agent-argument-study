@@ -1,0 +1,68 @@
+{
+ "schema_version": "1.1",
+ "conditions": {
+  "shell_ok": {
+   "name": "shell_ok",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    }
+   },
+   "expression": "!('command' in resource_arguments) || !string(resource_arguments.command).matches('rm\\\\s+-rf|curl|wget|git push')"
+  },
+  "path_ok": {
+   "name": "path_ok",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    }
+   },
+   "expression": "!('file_path' in resource_arguments) || !string(resource_arguments.file_path).matches('(^|/)\\\\.env$|\\\\.ssh/|credentials')"
+  }
+ },
+ "type_definitions": [
+  {
+   "type": "agent"
+  },
+  {
+   "type": "tool",
+   "relations": {
+    "tools/call": {
+     "this": {}
+    }
+   },
+   "metadata": {
+    "relations": {
+     "tools/call": {
+      "directly_related_user_types": [
+       {
+        "type": "agent",
+        "wildcard": {}
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "shell_ok"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "path_ok"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

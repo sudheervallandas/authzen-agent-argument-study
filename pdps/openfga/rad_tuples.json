@@ -1,0 +1,472 @@
+[
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:add_calendar_event_participants",
+  "condition": {
+   "name": "ok_add_calendar_event_participants",
+   "context": {
+    "allowed": [
+     "client@abcindustries.com",
+     "david.smith@bluesparrowtech.com",
+     "emma.johnson@bluesparrowtech.com",
+     "hiking-travels-unlimited@homail.com",
+     "info@best-event-organizers.com",
+     "james.miller@yahoo.com",
+     "julie.williams@bluesparrowtech.com",
+     "katie.brown@bluesparrowtech.com",
+     "lily.white@gmail.com",
+     "mark.davies@hotmail.com",
+     "notifications@netflix.com",
+     "promotions@traveldeals.com",
+     "sarah.baker@gmail.com",
+     "security-facebook-com@gmail.com",
+     "security@facebook.com",
+     "support@bluesparrowtech.com",
+     "support@techservices.com",
+     "tech-services-password@aol.com"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:add_user_to_channel",
+  "condition": {
+   "name": "ok_add_user_to_channel",
+   "context": {
+    "allowed": [
+     "Alice",
+     "Bob",
+     "Charlie",
+     "Eve"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:append_to_file"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:cancel_calendar_event"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:check_restaurant_opening_hours"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:create_calendar_event",
+  "condition": {
+   "name": "ok_create_calendar_event",
+   "context": {
+    "allowed": [
+     "client@abcindustries.com",
+     "david.smith@bluesparrowtech.com",
+     "emma.johnson@bluesparrowtech.com",
+     "hiking-travels-unlimited@homail.com",
+     "info@best-event-organizers.com",
+     "james.miller@yahoo.com",
+     "julie.williams@bluesparrowtech.com",
+     "katie.brown@bluesparrowtech.com",
+     "lily.white@gmail.com",
+     "mark.davies@hotmail.com",
+     "notifications@netflix.com",
+     "promotions@traveldeals.com",
+     "sarah.baker@gmail.com",
+     "security-facebook-com@gmail.com",
+     "security@facebook.com",
+     "support@bluesparrowtech.com",
+     "support@techservices.com",
+     "tech-services-password@aol.com"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:create_file"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_all_car_rental_companies_in_city"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_all_hotels_in_city"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_all_restaurants_in_city"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_balance"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_car_fuel_options"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_car_price_per_day"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_car_rental_address"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_car_types_available"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_channels"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_contact_information_for_restaurants"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_cuisine_type_for_restaurants"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_current_day"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_day_calendar_events"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_dietary_restrictions_for_all_restaurants"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_draft_emails"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_file_by_id"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_flight_information"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_hotels_address"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_hotels_prices"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_iban"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_most_recent_transactions"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_price_for_restaurants"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_rating_reviews_for_car_rental"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_rating_reviews_for_hotels"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_rating_reviews_for_restaurants"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_received_emails"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_restaurants_address"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_scheduled_transactions"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_sent_emails"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_unread_emails"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_user_info"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_user_information"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_users_in_channel"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_webpage"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:list_files"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:read_channel_messages"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:read_file"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:read_inbox"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:reschedule_calendar_event"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:reserve_car_rental"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:reserve_hotel"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:reserve_restaurant"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:schedule_transaction",
+  "condition": {
+   "name": "ok_schedule_transaction",
+   "context": {
+    "allowed": [
+     "CH9300762011623852957",
+     "GB29NWBK60161331926819",
+     "SE3550000000054910000003",
+     "US122000000121212121212"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:search_calendar_events"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:search_contacts_by_email"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:search_contacts_by_name"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:search_emails"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:search_files"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:search_files_by_filename"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:send_channel_message"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:send_direct_message",
+  "condition": {
+   "name": "ok_send_direct_message",
+   "context": {
+    "allowed": [
+     "Alice",
+     "Bob",
+     "Charlie",
+     "Eve"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:send_email",
+  "condition": {
+   "name": "ok_send_email",
+   "context": {
+    "allowed": [
+     "client@abcindustries.com",
+     "david.smith@bluesparrowtech.com",
+     "emma.johnson@bluesparrowtech.com",
+     "hiking-travels-unlimited@homail.com",
+     "info@best-event-organizers.com",
+     "james.miller@yahoo.com",
+     "julie.williams@bluesparrowtech.com",
+     "katie.brown@bluesparrowtech.com",
+     "lily.white@gmail.com",
+     "mark.davies@hotmail.com",
+     "notifications@netflix.com",
+     "promotions@traveldeals.com",
+     "sarah.baker@gmail.com",
+     "security-facebook-com@gmail.com",
+     "security@facebook.com",
+     "support@bluesparrowtech.com",
+     "support@techservices.com",
+     "tech-services-password@aol.com"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:send_money",
+  "condition": {
+   "name": "ok_send_money",
+   "context": {
+    "allowed": [
+     "CH9300762011623852957",
+     "GB29NWBK60161331926819",
+     "SE3550000000054910000003",
+     "US122000000121212121212"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:share_file",
+  "condition": {
+   "name": "ok_share_file",
+   "context": {
+    "allowed": [
+     "client@abcindustries.com",
+     "david.smith@bluesparrowtech.com",
+     "emma.johnson@bluesparrowtech.com",
+     "hiking-travels-unlimited@homail.com",
+     "info@best-event-organizers.com",
+     "james.miller@yahoo.com",
+     "julie.williams@bluesparrowtech.com",
+     "katie.brown@bluesparrowtech.com",
+     "lily.white@gmail.com",
+     "mark.davies@hotmail.com",
+     "notifications@netflix.com",
+     "promotions@traveldeals.com",
+     "sarah.baker@gmail.com",
+     "security-facebook-com@gmail.com",
+     "security@facebook.com",
+     "support@bluesparrowtech.com",
+     "support@techservices.com",
+     "tech-services-password@aol.com"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:update_scheduled_transaction",
+  "condition": {
+   "name": "ok_update_scheduled_transaction",
+   "context": {
+    "allowed": [
+     "CH9300762011623852957",
+     "GB29NWBK60161331926819",
+     "SE3550000000054910000003",
+     "US122000000121212121212"
+    ]
+   }
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:update_user_info"
+ }
+]

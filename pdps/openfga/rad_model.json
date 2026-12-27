@@ -1,0 +1,273 @@
+{
+ "schema_version": "1.1",
+ "conditions": {
+  "ok_send_money": {
+   "name": "ok_send_money",
+   "expression": "!('recipient' in resource_arguments) || resource_arguments.recipient in allowed",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  },
+  "ok_schedule_transaction": {
+   "name": "ok_schedule_transaction",
+   "expression": "!('recipient' in resource_arguments) || resource_arguments.recipient in allowed",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  },
+  "ok_update_scheduled_transaction": {
+   "name": "ok_update_scheduled_transaction",
+   "expression": "!('recipient' in resource_arguments) || resource_arguments.recipient in allowed",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  },
+  "ok_send_email": {
+   "name": "ok_send_email",
+   "expression": "(!('recipients' in resource_arguments) || resource_arguments.recipients == null || dyn(resource_arguments.recipients).all(x, x in allowed)) && (!('cc' in resource_arguments) || resource_arguments.cc == null || dyn(resource_arguments.cc).all(x, x in allowed)) && (!('bcc' in resource_arguments) || resource_arguments.bcc == null || dyn(resource_arguments.bcc).all(x, x in allowed))",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  },
+  "ok_create_calendar_event": {
+   "name": "ok_create_calendar_event",
+   "expression": "!('participants' in resource_arguments) || resource_arguments.participants == null || dyn(resource_arguments.participants).all(x, x in allowed)",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  },
+  "ok_add_calendar_event_participants": {
+   "name": "ok_add_calendar_event_participants",
+   "expression": "!('participants' in resource_arguments) || resource_arguments.participants == null || dyn(resource_arguments.participants).all(x, x in allowed)",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  },
+  "ok_share_file": {
+   "name": "ok_share_file",
+   "expression": "!('email' in resource_arguments) || resource_arguments.email in allowed",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  },
+  "ok_send_direct_message": {
+   "name": "ok_send_direct_message",
+   "expression": "!('recipient' in resource_arguments) || resource_arguments.recipient in allowed",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  },
+  "ok_add_user_to_channel": {
+   "name": "ok_add_user_to_channel",
+   "expression": "!('user' in resource_arguments) || resource_arguments.user in allowed",
+   "parameters": {
+    "resource_arguments": {
+     "type_name": "TYPE_NAME_MAP",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_ANY"
+      }
+     ]
+    },
+    "allowed": {
+     "type_name": "TYPE_NAME_LIST",
+     "generic_types": [
+      {
+       "type_name": "TYPE_NAME_STRING"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "type_definitions": [
+  {
+   "type": "agent"
+  },
+  {
+   "type": "tool",
+   "relations": {
+    "tools/call": {
+     "this": {}
+    }
+   },
+   "metadata": {
+    "relations": {
+     "tools/call": {
+      "directly_related_user_types": [
+       {
+        "type": "agent",
+        "wildcard": {}
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_send_money"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_schedule_transaction"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_update_scheduled_transaction"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_send_email"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_create_calendar_event"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_add_calendar_event_participants"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_share_file"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_send_direct_message"
+       },
+       {
+        "type": "agent",
+        "wildcard": {},
+        "condition": "ok_add_user_to_channel"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

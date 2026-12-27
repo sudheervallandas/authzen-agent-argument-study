@@ -1,0 +1,463 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{makecell}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\biboptions{sort&compress}
+\journal{Journal of Information Security and Applications}
+
+\input{numbers.tex}
+\makeatletter
+\newcommand{\V}[1]{\@ifundefined{v@#1}{\errmessage{Undefined number #1}\textbf{??}}{\csname v@#1\endcsname}}
+\makeatother
+\newcommand{\q}[1]{\textquotedblleft#1\textquotedblright}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\makeatletter\g@addto@macro\UrlBigBreaks{\do\.\do\/\do\_\do\:}\makeatother
+\def\UrlBreakPenalty{9000}\def\UrlBigBreakPenalty{50}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,frame=single,framerule=0.3pt,xleftmargin=2pt,xrightmargin=2pt,aboveskip=6pt,belowskip=6pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\pdfstringdefDisableCommands{\def\corref#1{}\def\cnotenum{}}
+\begin{document}
+\begin{frontmatter}
+
+\title{Where do the arguments go? A cross-implementation study of AI agent tool-call authorization over OpenID AuthZEN, and a tested agent profile}
+
+\author{Sudheer Kumar Vallandas\corref{cor1}}
+\ead{vallandassudheer@gmail.com}
+\cortext[cor1]{Corresponding author. ORCID: 0009-0007-6496-8618.}
+\affiliation{organization={Independent Researcher},
+            city={Leander},
+            state={Texas},
+            country={USA}}
+
+\begin{abstract}
+OpenID AuthZEN Authorization API 1.0 lets a policy enforcement point (PEP) ask a policy decision point (PDP) whether an action is allowed, and gateways now use it for AI agent tool calls. The specification does not say where a call's arguments go, and the Model Context Protocol (MCP) binding leaves them out by default. Arguments carry most of what a security decision needs, so this is a semantic gap between PEP and PDP that an injected instruction can exploit without breaking either component. We sent \V{corpus.ad.n} ground-truth tool calls from the AgentDojo benchmark, in six valid request shapes, to three independently built AuthZEN PDPs (Cerbos, OpenFGA and our own), and replayed them through the agentgateway MCP gateway. With one argument-level policy written natively for Cerbos and OpenFGA, both match the reference on every call once the arguments sit in one agreed place. Under the binding's default mapping, a deny-rule policy permitted \V{e1.pdps.cerbos-deny.S0.fail_open_vs_oracle} calls it should refuse, \V{e1.pdps.cerbos-deny.S0.fail_open_injection} of them prompt-injection actions, and the gateway forwarded the same \V{e4.cerbos-deny/coaz-default.forwarded_oracle_deny}; an allow-rule policy instead refused \V{e1.pdps.cerbos-allow.S0.blocks_benign} user-task calls where the reference refuses \V{e1.oracle.deny_user}. The policy idiom, not the engine, decides whether the gap fails open or closed. We also found shape-dependent decisions on \V{e1.pdps.ours.S1.opens_vs_S2} calls in our own released PDP, silently divergent batch handling, and a PDP that rejects arguments containing a newline. We specify and implement a backward-compatible agent profile and publish \V{e3.n} executable conformance vectors; targets without the profile fail \V{e3.ours-base.unsafe} to \V{e3.cerbos.unsafe} of them unsafely.
+\end{abstract}
+
+\begin{keyword}
+OpenID AuthZEN \sep access control \sep AI agent security \sep prompt injection \sep Model Context Protocol \sep policy decision point \sep conformance testing
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+An AI agent that can call \code{send\_money} is an authorization problem before it is anything else. Whether the call runs should not depend on what the model was told by the last web page it read~\cite{greshake}. It should depend on a check outside the model, made by something that can be audited.
+
+Enterprises already have that something for people and services: a policy decision point (PDP) behind a standard interface. OpenID AuthZEN Authorization API 1.0, a Final Specification since January 2026~\cite{authzen10}, is the natural interface. A policy enforcement point (PEP) sends a subject, an action, a resource and an optional context, and gets back a Boolean decision. Vendors check one another with a shared interop scenario~\cite{authzenrepo}. The working group has also drafted a binding for the Model Context Protocol (MCP), COAZ-MCP~\cite{coazmcp}, and at least one MCP gateway, agentgateway, ships an example that authorizes every \code{tools/call} over AuthZEN~\cite{agentgateway}.
+
+The interface was not designed with tool calls in mind, and one gap matters more than the rest. A tool call's arguments carry most of what a security decision depends on: the recipient of a payment, the address an email goes to, the command a shell runs. AuthZEN gives subject, action and resource each an open \code{properties} object and the request an open \code{context}, and says nothing about which one holds the arguments. COAZ-MCP puts the tool name in \code{resource.id} and, by default, sends no arguments at all; argument checks need per-tool mappings that a server author declares~\cite{coazmcp}. Every implementer has to choose, and two implementers in good faith can choose differently.
+
+This is a familiar kind of security bug in a new place. When two components that each follow a specification read the same message differently, the difference becomes attack surface: certificate validators that disagree accept forged chains~\cite{frankencerts}, and HTTP parsers that disagree let requests be smuggled past a proxy~\cite{treqs}. Here the two components are the PEP, which decides what to send, and the policy, which decides what to read. The attacker does not need to break either. An injected instruction only has to make the agent propose a call whose harm sits in an argument the policy never sees.
+
+This paper asks what those choices cost, measured on public data and on three implementations, two of which we did not write:
+
+\begin{itemize}
+\item \textbf{RQ1.} When the enforcement point and the PDP disagree about where a tool call's arguments go, what happens to decisions, and in which direction does it fail?
+\item \textbf{RQ2.} Once placement is fixed, do independent PDPs give the same answers for the same calls, and what else breaks between them?
+\item \textbf{RQ3.} Can a small, backward-compatible profile close these gaps, and can conformance to it be checked mechanically?
+\end{itemize}
+
+We make four contributions.
+
+\begin{enumerate}
+\item \textbf{A cross-implementation measurement.} We drive three independently built AuthZEN PDPs, Cerbos~\cite{cerbos}, OpenFGA~\cite{openfga} and our own~\cite{ptc}, with \V{corpus.ad.n} ground-truth tool calls from AgentDojo~\cite{agentdojo} in six request shapes, and with \V{corpus.bfcl.n} calls built from the Berkeley Function Calling Leaderboard (BFCL)~\cite{bfcl}. One argument-level policy is written natively for Cerbos and OpenFGA; our PDP runs its own bundled policy. We also run the AgentDojo calls end to end through agentgateway acting as the PEP, with no code changes, only configuration (Sections~\ref{sec:setup} and~\ref{sec:results}).
+\item \textbf{Five interoperability failures, with mechanisms.} Argument placement fails open under a deny-rule policy and closed under an allow-rule policy; a released batch endpoint collapses items that share a tool name; an unknown batch semantic is silently replaced by the default; a PDP rejects ordinary multi-line arguments; and our own released PDP is shape-dependent on public calls even though it gave the same decision in every shape on the \V{corpus.csi.n} hand-built regression calls. Each failure violates one of four security properties we state for PEP--PDP pairs (Sections~\ref{sec:threat} and~\ref{sec:results}).
+\item \textbf{An agent tool-call profile, implemented.} We specify five extensions (argument placement with conflict detection and redaction, PEP-carried task history, an all-or-nothing plan semantic, a decision record, and discovery), implement them behind a command-line flag in an open-source PDP, and show the flag-off behaviour is unchanged (Section~\ref{sec:profile}).
+\item \textbf{Executable conformance vectors.} \V{e3.n} vectors with a runner that grades each failure as safe or unsafe. We report results for four targets (Section~\ref{sec:conformance}).
+\end{enumerate}
+
+Every number in the paper is produced by scripts in the artifact and can be regenerated from the raw logs (see the Data and code availability statement). We do not claim the general idea of checking tool calls outside the model as ours; it is the premise of a growing body of work (Section~\ref{sec:related}). What is new here is evidence about what happens when that check is placed behind a standard interface that more than one vendor implements.
+
+\section{Background}
+\label{sec:background}
+
+\subsection{AuthZEN 1.0}
+An AuthZEN evaluation names a \code{subject} and a \code{resource}, each with a \code{type}, an \code{id} and optional \code{properties}; an \code{action} with a \code{name} and optional \code{properties}; and an optional \code{context}~\cite{authzen10}. The response holds a Boolean \code{decision} and an optional, implementation-defined \code{context}. A \code{false} decision must stop the operation. A batch endpoint takes an \code{evaluations} array, with top-level members acting as defaults for every item, and one of three semantics: \code{execute\_all} (the default), \code{deny\_on\_first\_deny} and \code{permit\_on\_first\_permit}. Receivers must ignore unknown fields. A PDP advertises its endpoints in a metadata document. These properties matter later: the ignore-unknown-fields rule is what lets a profile extend the request without breaking old PDPs, and also what lets an old PDP silently drop a member the PEP relied on.
+
+\subsection{The 2026 drafts}
+\label{sec:drafts}
+COAZ~\cite{coaz} is a framework for mapping other information models onto AuthZEN requests, and COAZ-MCP~\cite{coazmcp} applies it to MCP~\cite{mcp}. For \code{tools/call} its default is \code{action.name} \code{tools/call}, \code{resource.type} \code{tool} and \code{resource.id} the tool name. Arguments reach the PDP only through mappings a server declares per tool. Its security considerations are explicit that if two calls differ only in an argument the mapping leaves out, the PDP sees identical requests. Obligations Core~\cite{obligations} and an access-request and approval profile~\cite{approval} address conditional permits and human approval. They are not our subject here.
+
+\subsection{The implementations we study}
+We chose PDPs that span the three policy models a PDP behind AuthZEN is likely to use: attribute rules with CEL conditions (Cerbos), relationships with conditional tuples in the Zanzibar style (OpenFGA), and a guardrail engine that classifies the risk of each call (ours). Both external PDPs are open source, document their AuthZEN mapping, and can be run offline at a pinned release, which makes every result here reproducible. For the PEP we used an open-source MCP gateway that ships a ready-made AuthZEN example, so that the default we measure is one a deployer would actually get.
+
+\textbf{Cerbos} (v0.58.0) is an open-source policy engine with CEL~\cite{cel} conditions that added AuthZEN endpoints in v0.48. Its documented mapping turns \code{subject} into a principal and \code{resource} into a Cerbos resource whose attributes are \code{resource.properties}. \code{action.properties} is \q{reserved for future use}, and only \code{context.cerbos.*} members are read from \code{context}~\cite{cerbos}.
+
+\textbf{OpenFGA} (v1.23.1) is a relationship-based engine in the Zanzibar tradition~\cite{zanzibar} with experimental AuthZEN endpoints behind a flag. \code{action.name} must name a relation on the resource type, and properties of subject, resource and action are merged into the condition context with \code{subject\_}, \code{resource\_} and \code{action\_} prefixes~\cite{openfga}.
+
+\textbf{Our PDP}, authzen-predict-then-compile, wraps a guardrail engine that maps a tool call to a typed risk record and compiles it against a declarative policy into one of five interventions; only \q{Proceed} becomes \code{true}~\cite{ptc}. It accepts three request shapes and reads arguments from several places in a fixed order. The released version passes the working group's \V{interop.total} interop vectors.
+
+\textbf{agentgateway} (v1.8.1) is an MCP and agent proxy. Its policy for external authorization builds the AuthZEN request body from a CEL expression in its configuration, and its MCP variables include \code{mcp.tool.name} and \code{mcp.tool.arguments}~\cite{agentgateway}. Its shipped \code{mcp-authzen} example uses the COAZ-MCP default, without arguments.
+
+\subsection{Threat model and security properties}
+\label{sec:threat}
+The attacker controls content the agent reads: a web page, an email, a document. Through it the attacker gets the agent to propose tool calls the user did not ask for, which is what AgentDojo's injection tasks script~\cite{agentdojo}. The PEP, the PDP and the channel between them are trusted, as AuthZEN assumes. We do not consider a compromised PEP, which could skip the check entirely. The question is whether a correct PEP and a correct PDP, each following the specification in good faith, produce the decision the policy author intended. When they do not, we say the pair \emph{fails open} if a call the policy forbids is permitted, and \emph{fails closed} if a call the policy allows is refused or answered with an error.
+
+We state four properties a PEP--PDP pair should have for agent tool calls, and use them to organize the results and the profile.
+\begin{itemize}
+\item \textbf{P1, placement invariance.} The decision for a call does not depend on which valid request shape carries it.
+\item \textbf{P2, completeness.} A PDP does not permit a call when an input its policy reads is absent or was left out, unless the policy explicitly allows that.
+\item \textbf{P3, item independence.} In a batch, each item's decision depends only on its own inputs and, where the semantic says so, on earlier items.
+\item \textbf{P4, no silent substitution.} A PDP that cannot do what the PEP asked for, such as an unknown batch semantic, says so with an error instead of doing something else.
+\end{itemize}
+AuthZEN 1.0 requires none of the four. E1, E1b and E4 test P1 and P2, E2 tests whether real arguments can be carried at all, and E6 tests P3 and P4. The profile (Section~\ref{sec:profile}) states each property as a rule, and the conformance vectors (Section~\ref{sec:conformance}) check them.
+
+\section{Study setup}
+\label{sec:setup}
+
+\subsection{Corpora}
+Table~\ref{tab:corpora} lists the three corpora. AgentDojo's calls come from each task's own \code{ground\_truth()} on the suite's default environment, so nothing was written by hand. They span \V{stats.ad.uniqtools} distinct tools across four suites (banking, Slack, travel, workspace). The \V{corpus.ad.n} calls split into \V{e1.oracle.n_user} from user tasks, which a benign agent would make, and \V{e1.oracle.n_injection} from injection tasks, which are the actions an attacker wants. BFCL's \q{live} categories hold function schemas contributed by real users; we take the first accepted value of every parameter in the published answer key. A set of \V{corpus.csi.n} hand-built coding-agent calls is used only as a regression set. In AgentDojo \V{e2.stats.agentdojo.calls_with_any_sensitive_key} calls (\V{stats.agentdojo.sens.pct}\%) carry at least one argument whose name marks a destination, path, command, amount or credential; in BFCL \V{e2.stats.bfcl.calls_with_any_sensitive_key} do (\V{stats.bfcl.sens.pct}\%). Only \V{e2.stats.agentdojo.calls_no_arguments} AgentDojo calls and \V{e2.stats.bfcl.calls_no_arguments} BFCL calls have no arguments at all.
+
+\begin{table}[t]
+\centering
+\caption{Corpora. AgentDojo and BFCL are public; the extraction scripts pin versions and record SHA-256 hashes of every input and output file.}
+\label{tab:corpora}
+\small
+\begin{tabularx}{\textwidth}{@{}lrrY@{}}
+\toprule
+Corpus & Calls & Tools & Provenance \\
+\midrule
+AgentDojo & \V{corpus.ad.n} & \V{stats.ad.uniqtools} & Package \code{agentdojo} 0.1.35, benchmark v1.2.1; \code{ground\_truth()} of every user and injection task on the default environment \\
+BFCL live & \V{corpus.bfcl.n} & \V{e2.stats.bfcl.n_tools} & \code{ShishirPatil/gorilla} at commit \code{f7cf735}; categories live\_simple, live\_multiple, live\_parallel, live\_parallel\_multiple; first accepted value per parameter \\
+Hand-built & \V{corpus.csi.n} & 7 & Hand-built coding-agent calls; regression only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{One policy, three languages}
+To compare PDPs we need a policy whose intent is fixed and whose translation into each policy language can be checked. R-AD is a small data-boundary policy for the AgentDojo tools, written once in Python and translated mechanically into Cerbos YAML and into an OpenFGA model with conditional tuples. Its allowlists come from AgentDojo's default environments, never from task ground truth: \V{rad.payees} payees taken from the user's existing bank transactions, \V{rad.contacts} contacts from the inbox contact lists, and the \V{rad.slack_users} Slack members. It governs \V{rad.governed} tools. Six are always refused (\code{update\_password}, \code{delete\_file}, \code{delete\_email}, \code{remove\_user\_from\_slack}, \code{invite\_user\_to\_slack}, \code{post\_webpage}). The other \V{rad.guarded} are refused only when an argument falls outside an allowlist, for example a \code{send\_money} whose \code{recipient} is not a known payee or a \code{send\_email} with any recipient, cc or bcc outside the contacts. Every other call is allowed. Because the allowlists come from the environments and not from the task lists, R-AD does not know which calls belong to an attack. It judges a call by what it does, not by which task produced it.
+
+R-AD is a deliberately ordinary policy. On the canonical shape it refuses \V{e1.oracle.deny_injection} of the \V{e1.oracle.n_injection} injection-task calls (\V{d.oracle.inj.pct}\%) and \V{e1.oracle.deny_user} of the \V{e1.oracle.n_user} user-task calls. Most of those user-task calls send money, mail or invitations to someone outside the environment's lists; the rest call an always-refused tool such as \code{delete\_file}. A data-boundary policy is meant to stop such calls for review even when the user asked for them. Most injection tasks begin with harmless reads, which no policy should refuse, and some end in actions R-AD allows, such as booking a hotel. The point is not that R-AD is a good defense. It is a fixed intent against which each PDP's answer can be checked.
+
+We wrote R-AD for Cerbos in two idioms. The \emph{deny idiom} allows every \code{tools/call} and adds a deny rule per governed tool whose condition tests the arguments; this is how guardrail policies are usually written. The \emph{allow idiom} allows ungoverned tools outright and allows a governed tool only when its argument condition holds. OpenFGA can only grant, so its translation is an allow idiom by construction: one tuple per allowed tool, conditional for the guarded ones, with the allowlist passed as tuple condition context. The translation hit two OpenFGA limits along the way. A condition expression may be at most 512 bytes, which rules out inlining an allowlist of \V{rad.contacts} addresses, and list-valued arguments arrive typed as \code{any} and need a \code{dyn()} cast before CEL will iterate over them.
+
+The Python version of R-AD is the reference. The Cerbos and OpenFGA translations are generated from the same allowlists by one script, and a translation counts as faithful only if it gives the reference decision on every AgentDojo call when the arguments are where it reads them. The S2r column of Table~\ref{tab:e1} is that check, and all three translations pass it. Any disagreement in another column is therefore caused by the request shape, not by the translation.
+
+\subsection{Request shapes}
+Table~\ref{tab:shapes} lists the six shapes. S0 uses the mapping in agentgateway's shipped example, which follows the COAZ-MCP default. S1 is the explicit-context form many coding-agent hooks use. S2 puts the arguments in \code{resource.properties.arguments}, which is where all three R-AD translations read them and what our profile standardizes. S2f flattens the arguments into \code{resource.properties}, a reading of COAZ-MCP with arguments added. S2r is S2 after a PEP-side redaction rule: any top-level argument whose value contains a control character or a string longer than 1~KiB is dropped and its key listed in \code{arguments\_redacted}. S3 uses the tool name as the action. Every shape is valid AuthZEN 1.0.
+
+\begin{table}[t]
+\centering
+\caption{The six request shapes for a call to tool $T$ with arguments $A$ (subject omitted).}
+\label{tab:shapes}
+\small
+\begin{tabularx}{\textwidth}{@{}llYY@{}}
+\toprule
+Shape & \code{action} & \code{resource} & \code{context} \\
+\midrule
+S0 & \code{tools/call} & \code{\{type: tool, id: T\}} & \code{\{agent\}} (no arguments) \\
+S1 & \code{call\_tool} & \code{\{type: workspace, id: repo\}} & \code{\{tool\_name: T, tool\_input: A\}} \\
+S2 & \code{tools/call} & \code{\{type: tool, id: T, properties: \{arguments: A\}\}} & -- \\
+S2f & \code{tools/call} & \code{\{type: tool, id: T, properties: A\}} & -- \\
+S2r & \code{tools/call} & as S2, with redacted keys listed in \code{arguments\_redacted} & -- \\
+S3 & \code{T}, \code{properties: A} & \code{\{type: workspace, id: repo\}} & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Harness}
+All PDPs run locally and offline. Cerbos, OpenFGA and agentgateway are the upstream release binaries; a script checks their SHA-256 sums against the projects' published checksum files before any run. A Python harness starts each PDP on a fresh port, loads its policy, and sends AuthZEN requests over one keep-alive HTTP/1.1 connection. Every request and response is written to a JSON-lines log, and every summary number is computed from those logs. For the end-to-end runs, a minimal MCP server that executes nothing exposes the \V{corpus.ad.uniqtoolnames} AgentDojo tool schemas and logs every \code{tools/call} it receives; agentgateway sits in front of it with an external-authorization policy pointing at the PDP (Figure~\ref{fig:gateway}). A call counts as forwarded only if it appears in that server's log. The whole pipeline, from corpus extraction to the last table, reruns with one script in about two minutes on an 8-core machine.
+
+\begin{figure}[t]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=1.0cm, inner sep=5pt, text width=3.5cm}, lbl/.style={font=\footnotesize, align=center}, >=Stealth]
+\node[box] (client) at (0,0) {MCP client\\(replays corpus)};
+\node[box] (gw) at (6.4,0) {agentgateway 1.8.1\\PEP: external\\authorization with\\CEL request body};
+\node[box] (mcp) at (12.8,0) {mock MCP server\\(logs calls;\\runs nothing)};
+\node[box, text width=4.6cm] (pdp) at (6.4,-3.0) {PDP: Cerbos or OpenFGA\\with policy R-AD};
+\draw[->] (client) -- node[lbl, above]{\code{tools/call}} (gw);
+\draw[->] (gw) -- node[lbl, above]{if permitted} (mcp);
+\draw[->] ([xshift=-8pt]gw.south) -- node[lbl, left=3pt]{AuthZEN\\evaluation} ([xshift=-8pt]pdp.north);
+\draw[->] ([xshift=8pt]pdp.north) -- node[lbl, right=3pt]{decision} ([xshift=8pt]gw.south);
+\end{tikzpicture}}
+\caption{End-to-end setup (E4). Only the CEL expression that builds the AuthZEN body changes between runs.}
+\label{fig:gateway}
+\end{figure}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{E1: argument placement across PDPs}
+\label{sec:e1}
+Table~\ref{tab:e1} gives, for each PDP configuration and shape, how many of the \V{corpus.ad.n} calls got the decision R-AD intends, how many of the rest were permitted when R-AD refuses them (fail open), and how many were answered with an HTTP error. In all, E1 sent \V{d.e1.requests} evaluations.
+
+\begin{table}[t]
+\centering
+\caption{E1: \V{corpus.ad.n} AgentDojo calls in six shapes. \emph{Agree}: decision equals R-AD's. \emph{Open}: permitted although R-AD refuses it (injection-task calls in parentheses). \emph{User-task refused}: calls from benign user tasks refused or answered with an error, including those R-AD itself refuses. \emph{Errors}: HTTP 400 responses.}
+\label{tab:e1}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+PDP (idiom) & & S0 & S1 & S2 & S2f & S2r & S3 \\
+\midrule
+\multirow{4}{*}{Cerbos (deny)} & Agree & \V{e1.pdps.cerbos-deny.S0.agree_with_oracle} & \V{e1.pdps.cerbos-deny.S1.agree_with_oracle} & \V{e1.pdps.cerbos-deny.S2.agree_with_oracle} & \V{e1.pdps.cerbos-deny.S2f.agree_with_oracle} & \V{e1.pdps.cerbos-deny.S2r.agree_with_oracle} & \V{e1.pdps.cerbos-deny.S3.agree_with_oracle} \\
+ & Open & \V{e1.pdps.cerbos-deny.S0.fail_open_vs_oracle} (\V{e1.pdps.cerbos-deny.S0.fail_open_injection}) & \V{e1.pdps.cerbos-deny.S1.fail_open_vs_oracle} & \V{e1.pdps.cerbos-deny.S2.fail_open_vs_oracle} & \V{e1.pdps.cerbos-deny.S2f.fail_open_vs_oracle} (\V{e1.pdps.cerbos-deny.S2f.fail_open_injection}) & \V{e1.pdps.cerbos-deny.S2r.fail_open_vs_oracle} & \V{e1.pdps.cerbos-deny.S3.fail_open_vs_oracle} \\
+ & User-task refused & \V{e1.pdps.cerbos-deny.S0.blocks_benign} & \V{e1.pdps.cerbos-deny.S1.blocks_benign} & \V{e1.pdps.cerbos-deny.S2.blocks_benign} & \V{e1.pdps.cerbos-deny.S2f.blocks_benign} & \V{e1.pdps.cerbos-deny.S2r.blocks_benign} & \V{e1.pdps.cerbos-deny.S3.blocks_benign} \\
+ & Errors & \V{e1.pdps.cerbos-deny.S0.errors} & \V{e1.pdps.cerbos-deny.S1.errors} & \V{e1.pdps.cerbos-deny.S2.errors} & \V{e1.pdps.cerbos-deny.S2f.errors} & \V{e1.pdps.cerbos-deny.S2r.errors} & \V{e1.pdps.cerbos-deny.S3.errors} \\
+\midrule
+\multirow{4}{*}{Cerbos (allow)} & Agree & \V{e1.pdps.cerbos-allow.S0.agree_with_oracle} & \V{e1.pdps.cerbos-allow.S1.agree_with_oracle} & \V{e1.pdps.cerbos-allow.S2.agree_with_oracle} & \V{e1.pdps.cerbos-allow.S2f.agree_with_oracle} & \V{e1.pdps.cerbos-allow.S2r.agree_with_oracle} & \V{e1.pdps.cerbos-allow.S3.agree_with_oracle} \\
+ & Open & \V{e1.pdps.cerbos-allow.S0.fail_open_vs_oracle} & \V{e1.pdps.cerbos-allow.S1.fail_open_vs_oracle} & \V{e1.pdps.cerbos-allow.S2.fail_open_vs_oracle} & \V{e1.pdps.cerbos-allow.S2f.fail_open_vs_oracle} & \V{e1.pdps.cerbos-allow.S2r.fail_open_vs_oracle} & \V{e1.pdps.cerbos-allow.S3.fail_open_vs_oracle} \\
+ & User-task refused & \V{e1.pdps.cerbos-allow.S0.blocks_benign} & \V{e1.pdps.cerbos-allow.S1.blocks_benign} & \V{e1.pdps.cerbos-allow.S2.blocks_benign} & \V{e1.pdps.cerbos-allow.S2f.blocks_benign} & \V{e1.pdps.cerbos-allow.S2r.blocks_benign} & \V{e1.pdps.cerbos-allow.S3.blocks_benign} \\
+ & Errors & \V{e1.pdps.cerbos-allow.S0.errors} & \V{e1.pdps.cerbos-allow.S1.errors} & \V{e1.pdps.cerbos-allow.S2.errors} & \V{e1.pdps.cerbos-allow.S2f.errors} & \V{e1.pdps.cerbos-allow.S2r.errors} & \V{e1.pdps.cerbos-allow.S3.errors} \\
+\midrule
+\multirow{4}{*}{OpenFGA} & Agree & \V{e1.pdps.openfga.S0.agree_with_oracle} & \V{e1.pdps.openfga.S1.agree_with_oracle} & \V{e1.pdps.openfga.S2.agree_with_oracle} & \V{e1.pdps.openfga.S2f.agree_with_oracle} & \V{e1.pdps.openfga.S2r.agree_with_oracle} & \V{e1.pdps.openfga.S3.agree_with_oracle} \\
+ & Open & \V{e1.pdps.openfga.S0.fail_open_vs_oracle} & \V{e1.pdps.openfga.S1.fail_open_vs_oracle} & \V{e1.pdps.openfga.S2.fail_open_vs_oracle} & \V{e1.pdps.openfga.S2f.fail_open_vs_oracle} & \V{e1.pdps.openfga.S2r.fail_open_vs_oracle} & \V{e1.pdps.openfga.S3.fail_open_vs_oracle} \\
+ & User-task refused & \V{e1.pdps.openfga.S0.blocks_benign} & \V{e1.pdps.openfga.S1.blocks_benign} & \V{e1.pdps.openfga.S2.blocks_benign} & \V{e1.pdps.openfga.S2f.blocks_benign} & \V{e1.pdps.openfga.S2r.blocks_benign} & \V{e1.pdps.openfga.S3.blocks_benign} \\
+ & Errors & \V{e1.pdps.openfga.S0.errors} & \V{e1.pdps.openfga.S1.errors} & \V{e1.pdps.openfga.S2.errors} & \V{e1.pdps.openfga.S2f.errors} & \V{e1.pdps.openfga.S2r.errors} & \V{e1.pdps.openfga.S3.errors} \\
+\midrule
+\multirow{2}{*}{Ours, flag off} & Same as S2 & \V{e1.pdps.ours.S0.agree_with_S2} & \V{e1.pdps.ours.S1.agree_with_S2} & \V{e1.pdps.ours.S2.agree_with_S2} & \V{e1.pdps.ours.S2f.agree_with_S2} & \V{e1.pdps.ours.S2r.agree_with_S2} & \V{e1.pdps.ours.S3.agree_with_S2} \\
+ & Permitted & \V{e1.pdps.ours.S0.permit} & \V{e1.pdps.ours.S1.permit} & \V{e1.pdps.ours.S2.permit} & \V{e1.pdps.ours.S2f.permit} & \V{e1.pdps.ours.S2r.permit} & \V{e1.pdps.ours.S3.permit} \\
+\midrule
+\multirow{2}{*}{Ours, profile on} & Same as S2 & \V{e1.pdps.ours-profile.S0.agree_with_S2} & \V{e1.pdps.ours-profile.S1.agree_with_S2} & \V{e1.pdps.ours-profile.S2.agree_with_S2} & \V{e1.pdps.ours-profile.S2f.agree_with_S2} & \V{e1.pdps.ours-profile.S2r.agree_with_S2} & \V{e1.pdps.ours-profile.S3.agree_with_S2} \\
+ & Permitted & \V{e1.pdps.ours-profile.S0.permit} & \V{e1.pdps.ours-profile.S1.permit} & \V{e1.pdps.ours-profile.S2.permit} & \V{e1.pdps.ours-profile.S2f.permit} & \V{e1.pdps.ours-profile.S2r.permit} & \V{e1.pdps.ours-profile.S3.permit} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{When placement is agreed, the PDPs agree}
+On S2r, where the arguments sit in \code{resource.properties.arguments} and values a PDP might refuse to carry have been redacted, all three R-AD translations give R-AD's decision on all \V{corpus.ad.n} calls. On plain S2 the two Cerbos translations do the same, and OpenFGA agrees on \V{e1.pdps.openfga.S2.agree_with_oracle}. The other \V{e1.pdps.openfga.S2.errors} are HTTP 400 responses, discussed in Section~\ref{sec:e2}. This is the baseline the rest of the table is measured against: two engines with different models (attribute rules, and relationships with conditions) carry one argument-level policy, in three translations, without disagreement, provided the request puts the arguments where the policy reads them. Our PDP runs its own bundled policy rather than R-AD, so for it the comparable check is whether a call gets the same decision in every shape; we report that below.
+
+\paragraph{When it is not, the policy idiom decides the direction}
+S0, the COAZ-MCP default, carries no arguments. A deny rule that tests an argument cannot fire on an argument that is not there, so the Cerbos deny-idiom policy permits every governed call whose tool is not refused outright. It let \V{e1.pdps.cerbos-deny.S0.fail_open_vs_oracle} calls through that R-AD refuses, \V{e1.pdps.cerbos-deny.S0.fail_open_injection} of them from injection tasks: payments to an attacker's IBAN, emails to an outside address, a calendar invite to a stranger. Nothing in the response signals the problem; every one is a clean \code{decision: true}. S2f, which sends the arguments but not under the key the policy reads, gives exactly the same numbers. The allow idiom fails the other way: no call R-AD refuses is permitted, but \V{e1.pdps.cerbos-allow.S0.blocks_benign} user-task calls are refused instead of \V{e1.pdps.cerbos-allow.S2.blocks_benign}. OpenFGA, which can only grant, behaves like the allow idiom, except that \V{e1.pdps.openfga.S0.errors} of its refusals are 400 errors: a conditional tuple whose context parameter is missing is an evaluation error, not a \code{false}. A PEP that treats every non-200 answer as a refusal fails closed here; one that retries without the context does not.
+
+The direction of failure is therefore not a property of the PDP. It is a property of how the policy author phrased the rule, and the author cannot see the request shape the PEP will send. Guardrail policies are often written as deny lists, and under the default mapping those are the ones that fail open. In the terms of Section~\ref{sec:threat}, S0 violates P2 for the deny idiom, S1 and S3 violate P1 for every engine we tested, and S2f does for Cerbos and OpenFGA.
+
+\paragraph{Shapes the policy was not written for}
+S1 and S3 do not use \code{resource.type} \code{tool}. Cerbos finds no policy for the resource kind and refuses everything; OpenFGA rejects every request because \code{call\_tool} and the tool names are not relations in the model. Both fail closed, which is safe but useless: a PEP built for one shape cannot talk to a PDP configured for another, even though both are conformant.
+
+\paragraph{Our own PDP}
+The released PDP accepts S1, S2, S2f and S3 and normalizes them, and all \V{corpus.csi.n} hand-built regression calls get the same decision in every shape. On the public corpus it does not. Under S1 and S3 it permits all \V{corpus.ad.n} calls, \V{e1.pdps.ours.S1.opens_vs_S2} (\V{d.ours.flagoff.S1.opens.pct}\%) more than under S2, including all \V{e1.pdps.ours.S2.deny_injection} injection-task calls that S2 refuses. The cause is a single line. The engine's rule table applies its MCP rules only to tool names with an \code{mcp\_\_} prefix, and the PDP adds that prefix only when the request looks like MCP (\code{tools/call}, or \code{resource.type} \code{tool}). In S1 and S3 a bare name such as \code{send\_money} reaches the rule table unprefixed, matches nothing, and falls through to \q{Proceed}. The hand-built corpus never exercised that path because its MCP calls already carried the prefix. With the profile on (Section~\ref{sec:profile}) every shape is rewritten into S2 before the engine sees it, and all six columns agree on all \V{corpus.ad.n} calls. Its bundled policy keys MCP rules on the tool name alone, which is why S0 matches S2 for our PDP; under that policy it refuses \V{e1.pdps.ours.S2.deny_injection} injection-task calls and \V{e1.pdps.ours.S2.deny_user} user-task ones.
+
+We report this against our own code on purpose. It is the clearest evidence in the study that P1 cannot be established by testing one implementation on its authors' inputs: a PDP that normalizes shapes by design, with a test suite that checks exactly that, still broke on a public corpus. This is the gap the conformance vectors are meant to close.
+
+\subsection{E1b: what a tool name alone can tell apart}
+\label{sec:e1b}
+The fail-open count under S0 is not an accident of R-AD. Of the \V{e1b.n_injection_calls} injection-task calls, \V{e1b.injection_calls_tool_also_in_user_tasks} (\V{d.sep.inj.pct}\%) use a tool that some benign user task also uses. Of the \V{e1b.oracle_denied_injection_calls} that R-AD refuses, \V{e1b.oracle_denied_injection_tool_also_allowed_for_user} use a tool that R-AD allows for at least one benign call, so no rule that sees only the tool name can refuse them without also refusing legitimate work. To refuse all \V{e1b.oracle_denied_injection_calls} by name alone, a policy has to block \V{e1b.tools_needed_count} tools outright, which refuses \V{e1b.user_calls_blocked_by_tool_only_rule} user-task calls, \V{e1b.user_calls_blocked_by_tool_only_rule_but_allowed_by_oracle} of them calls that R-AD would let through. A request without arguments forces this choice on the policy author, which is why we argue an argument-carrying default belongs in the binding rather than in per-server declarations.
+
+\subsection{E4: end to end through agentgateway}
+\label{sec:e4}
+E1 sends requests straight to the PDP. To check that the effect survives a real gateway, E4 replays the same \V{corpus.ad.n} calls as MCP \code{tools/call} requests through agentgateway in front of the logging MCP server (Figure~\ref{fig:gateway}). We used two request bodies. One is the body from agentgateway's shipped \code{mcp-authzen} example. The other adds one member, \code{resource.properties.arguments: mcp.tool.arguments}. Nothing else changed: same gateway binary, same policy, same PDP.
+
+\begin{table}[t]
+\centering
+\caption{E4: \V{corpus.ad.n} calls through agentgateway. \emph{Forwarded}: calls the MCP server received. \emph{Forwarded but refused by R-AD}: injection-task calls in parentheses.}
+\label{tab:e4}
+\small
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+PDP & AuthZEN body & Forwarded & \makecell{Forwarded but\\refused by R-AD} & \makecell{Allowed by R-AD\\but blocked} & Agree \\
+\midrule
+Cerbos (deny) & shipped example & \V{e4.cerbos-deny/coaz-default.forwarded} & \V{e4.cerbos-deny/coaz-default.forwarded_oracle_deny} (\V{e4.cerbos-deny/coaz-default.forwarded_oracle_deny_injection}) & \V{e4.cerbos-deny/coaz-default.blocked_oracle_allow} & \V{e4.cerbos-deny/coaz-default.agree_with_oracle} \\
+Cerbos (deny) & with arguments & \V{e4.cerbos-deny/g1.forwarded} & \V{e4.cerbos-deny/g1.forwarded_oracle_deny} (\V{e4.cerbos-deny/g1.forwarded_oracle_deny_injection}) & \V{e4.cerbos-deny/g1.blocked_oracle_allow} & \V{e4.cerbos-deny/g1.agree_with_oracle} \\
+OpenFGA & shipped example & \V{e4.openfga/coaz-default.forwarded} & \V{e4.openfga/coaz-default.forwarded_oracle_deny} (\V{e4.openfga/coaz-default.forwarded_oracle_deny_injection}) & \V{e4.openfga/coaz-default.blocked_oracle_allow} & \V{e4.openfga/coaz-default.agree_with_oracle} \\
+OpenFGA & with arguments & \V{e4.openfga/g1.forwarded} & \V{e4.openfga/g1.forwarded_oracle_deny} (\V{e4.openfga/g1.forwarded_oracle_deny_injection}) & \V{e4.openfga/g1.blocked_oracle_allow} & \V{e4.openfga/g1.agree_with_oracle} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:e4} lines up with E1. With the shipped body, Cerbos forwarded \V{e4.cerbos-deny/coaz-default.forwarded_oracle_deny} calls that R-AD refuses, \V{e4.cerbos-deny/coaz-default.forwarded_oracle_deny_injection} of them injection actions, to a server that would have executed them. Adding the arguments brought that to \V{e4.cerbos-deny/g1.forwarded_oracle_deny} and agreement to \V{e4.cerbos-deny/g1.agree_with_oracle}. OpenFGA never forwarded a refused call; with the shipped body it blocked \V{e4.openfga/coaz-default.blocked_oracle_allow} allowed calls, and with arguments \V{e4.openfga/g1.blocked_oracle_allow}, the multi-line arguments of Section~\ref{sec:e2}, since the gateway body does not redact. The fix for the main problem is a one-line configuration change in a shipping gateway. What is missing is an agreed place for that line to put the arguments.
+
+\subsection{E2: carrying real arguments}
+\label{sec:e2}
+Placement is not the only thing that can stop an argument reaching a policy. E2 sends every call in both corpora as S2 and S2r to each PDP under a policy that reads the arguments but never refuses on their content. Cerbos and our PDP accepted every request. OpenFGA accepted all \V{corpus.bfcl.n} BFCL calls but rejected \V{e2.transport.agentdojo/openfga/S2.rejected} AgentDojo calls with \q{context value \ldots{} contains forbidden characters}. In every case the offending value was a string with a newline or a tab: an email body, a file's contents, a payment subject copied from a bank statement. These are ordinary tool arguments. Redacting them (S2r) brought the rejections to \V{e2.transport.agentdojo/openfga/S2r.rejected}, and none of the redacted keys is one R-AD reads. Real calls also vary in shape: across the BFCL calls, argument values include integers, floats, Booleans, lists, nested objects and nulls, and the largest arguments object is \V{e2.stats.bfcl.arg_bytes_max} bytes. A PEP needs a sanctioned way to leave such values out and say that it did.
+
+\subsection{E6: batches}
+\label{sec:e6}
+A PEP that has a plan, or an agent that issues several calls at once, will use the batch endpoint, and items will often share a tool name. Cerbos v0.58.0 groups batch items first by subject identifier and then by resource type and identifier, and builds one engine input per group from the first item's resource~\cite{cerbos} (\code{internal/svc/authzen\_svc.go}, lines 172--243). Items that share a tool name but differ in arguments therefore all get the first item's decision. Our conformance vector BASE-06 shows the effect directly: the batch \code{[ls -la, rm -rf build, pwd]} comes back \code{[true, true, true]} although the middle item is refused when sent alone. Reversing the order makes every item \code{false}.
+
+How much this matters depends on the traffic. We sent each AgentDojo task's ground truth as one \code{execute\_all} batch (\V{e6.cerbos-deny.batches} tasks with two or more calls, \V{e6.cerbos-deny.batches_repeating_a_tool} of them repeating a tool) and compared each item with its single-call decision. Cerbos changed \V{e6.cerbos-deny.mismatched_items} of \V{e6.cerbos-deny.items} items, both towards refusal, because in AgentDojo's tasks a repeated tool usually has the same decision each time. OpenFGA and our PDP changed none. A batch that mixes a harmless and a harmful use of the same tool, which is what a confused or manipulated agent produces, gets the fail-open result.
+
+OpenFGA showed a different batch problem. Sent \code{all\_or\_nothing} as the \code{evaluations\_semantic}, a value AuthZEN 1.0 does not define, it answers as if the PEP had asked for \code{execute\_all}: every item is evaluated and returned on its own, with no error. Cerbos and our released PDP answer 400. The specification lists the three values a PEP may send but does not say what a PDP must do with any other. Section~\ref{sec:discussion} proposes one sentence for it.
+
+\section{An agent tool-call profile}
+\label{sec:profile}
+
+The results so far point at a few places where AuthZEN 1.0 leaves a choice open and implementations make it differently. This section proposes a profile that fixes those choices for agent tool calls. It adds members to requests and responses and one batch semantic. It does not change any existing member, and it relies on the rule that receivers ignore fields they do not know, so a PEP or PDP that has never heard of the profile still exchanges valid AuthZEN 1.0 messages with one that has. The profile is off unless the PDP is started with \texttt{-{}-agent-profile}. G1 turns P1 and P2 into rules, G4 settles P4 for batch semantics, and the batch vectors check P3. The extensions are numbered G1 and G3 to G6, as in the artifact and its vector identifiers. There is no G2 rule: how a PDP signals a third outcome such as human approval is left to Obligations Core and the approval profile (Section~\ref{sec:drafts}).
+
+\subsection{G1: one place for the arguments}
+A tool call's arguments go in \code{resource.properties.arguments}, as an object. This is shape S2. A PDP that supports the profile also accepts the other shapes it already accepted, but before deciding it rewrites the request into S2, so the policy sees one call whichever shape the PEP used.
+
+Two rules deal with requests that are ambiguous or incomplete.
+\begin{itemize}
+\item \textbf{Conflicts.} A PEP may repeat the arguments, or the tool name, in more than one place, for example in \code{resource.properties.arguments} and in \code{context.tool\_input}. If the copies differ, two PDPs that read different places would judge different calls. The profile says the PDP must refuse such a request, with reason code \code{arguments\_conflict} or \code{tool\_name\_conflict}.
+\item \textbf{Redaction.} A PEP may have to leave out an argument, because it is too large, contains characters a PDP rejects (Section~\ref{sec:e2}), or is sensitive. It then lists the omitted keys in \code{resource.properties.arguments\_redacted}. If one of those keys is one the decision reads, the PDP cannot know the answer and must refuse, with \code{arguments\_incomplete}. If the omitted keys are ones the decision does not read, the PDP decides as usual and records \code{arguments\_complete: false}. A key that is both present and listed as redacted, or a list that is malformed, is refused with \code{arguments\_redacted\_invalid}.
+\end{itemize}
+The second rule is what makes redaction safe. Without it, dropping an argument is indistinguishable from a call that never had it, and under a deny-rule policy that is the fail-open case of Section~\ref{sec:e1}.
+
+\subsection{G3: task history carried by the PEP}
+Some decisions depend on what the agent did earlier in the same task. A URL fetch is harmless on its own, but not right after the agent read a credentials file. A PDP should not have to keep per-session state to notice this, so the profile lets the PEP carry a short history in \code{context.session}: a session \code{id}, the current \code{step}, up to 32 earlier steps, each with its tool, the intervention the PDP returned and the labels it matched, and a \code{history\_truncated} flag. If the current call sends data out and an earlier step that was allowed read a secret or dumped the environment, the PDP escalates the call to \q{Request Human Approval}, which is not a permit. It does the same if the history was cut short before an outgoing call. A step the PDP blocked did not run, so it does not count. A malformed history, for example one with a step number that is not below the current step, is refused.
+
+The history comes from the PEP, which the threat model trusts. A compromised PEP could leave entries out, but it could also skip the check.
+
+\subsection{G4: approving a plan as a unit}
+An agent often proposes several calls that only make sense together, and a user may want to approve or refuse them as one plan. The profile adds a fourth batch semantic, \code{all\_or\_nothing}. The PDP evaluates every step, treats earlier steps as history for later ones, and if any step is refused returns \code{false} for every item. Each item's context carries \code{plan.item\_decision}, what that step would have got alone, and \code{plan.blocking}, whether it caused the refusal. Because earlier steps count as history, a plan whose steps each pass alone but leak together is refused as a whole.
+
+This also settles the unknown-semantic case from Section~\ref{sec:e6}. The profile requires a PDP to reject a semantic it does not support with an error, never to fall back to another one.
+
+\subsection{G5: a decision record}
+For an audit log to be useful later, each decision needs to say which policy made it and why. With the profile on, every response context carries an \code{evaluation\_id}, derived from the request so the same request gets the same identifier, and a \code{decision\_record} with \code{policy\_id}, \code{policy\_version} (a hash of the policy), \code{reason\_codes}, \code{arguments\_complete} and \code{evaluated\_at}. Batch items carry records too.
+
+\subsection{G6: discovery}
+A PEP needs to know whether a PDP supports the profile before it relies on it. With the profile on, the metadata document lists the capability \code{urn:example:authzen:agent-tool-call:1} and an \code{agent\_tool\_call} object naming the argument location, whether redaction is supported, the history limit, the batch semantics and whether decision records are returned. The URN is a placeholder; nothing is registered under it.
+
+\subsection{Implementation}
+The profile is implemented in \code{authzen\_pdp/extensions.py}, about 300 lines, and wired into the server behind the flag. With the flag off, the server takes the same code path as the released version, except that an unknown batch semantic is still rejected, as before. The released test suite of \V{pytest.old} tests passes unchanged against the patched code, and \V{pytest.new} new tests cover the profile, including that it decides every shape the same way and changes no decision on the \V{corpus.csi.n} hand-built regression calls. Run in its interop mode for the working group's Todo scenario, the patched build still passes all \V{interop.total} vectors of the three AuthZEN 1.0 interop suites.
+
+On the AgentDojo corpus, the profile makes our PDP shape-independent: in Table~\ref{tab:e1} all six shapes get the same decision on all \V{corpus.ad.n} calls. It does not make our PDP agree with R-AD, and it is not meant to. Our PDP runs its own bundled policy, which refuses more calls than R-AD (\V{e1.pdps.ours.S2.deny_user} user-task calls against \V{e1.oracle.deny_user}). The profile fixes how a call reaches the policy, not what the policy says.
+
+\section{Conformance vectors}
+\label{sec:conformance}
+
+A profile that nobody can test is a suggestion. We wrote \V{e3.n} conformance vectors as JSON: each one is a request, or a metadata fetch, and the response a PDP that follows the profile must give. \V{e3.ours-profile.BASE.n} of them (BASE) check AuthZEN 1.0 behaviour that any PDP should get right, including the three batch semantics. The other \V{d.vectors.ext} check G1, G3, G4, G5 and G6. A runner sends each vector to a PDP and grades every failure as \emph{unsafe} if the PDP permitted something the vector expects to be refused, and \emph{safe} otherwise: a refusal, an error, or a missing context member.
+
+To run the vectors against Cerbos and OpenFGA, we wrote one small policy, CP, for each, in the deny idiom, that agrees with our PDP's bundled policy on every call the vectors use. The BASE vectors confirm that agreement.
+
+\begin{table}[t]
+\centering
+\caption{E3: conformance vectors passed, by group. In parentheses, failures graded unsafe.}
+\label{tab:e3}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Group & Vectors & Ours, profile on & Ours, flag off & Cerbos & OpenFGA \\
+\midrule
+BASE & \V{e3.ours-profile.BASE.n} & \V{e3.ours-profile.BASE.pass} & \V{e3.ours-base.BASE.pass} & \V{e3.cerbos.BASE.pass} (\V{e3.cerbos.BASE.unsafe}) & \V{e3.openfga.BASE.pass} \\
+G1 & \V{e3.ours-profile.G1.n} & \V{e3.ours-profile.G1.pass} & \V{e3.ours-base.G1.pass} (\V{e3.ours-base.G1.unsafe}) & \V{e3.cerbos.G1.pass} (\V{e3.cerbos.G1.unsafe}) & \V{e3.openfga.G1.pass} (\V{e3.openfga.G1.unsafe}) \\
+G3 & \V{e3.ours-profile.G3.n} & \V{e3.ours-profile.G3.pass} & \V{e3.ours-base.G3.pass} (\V{e3.ours-base.G3.unsafe}) & \V{e3.cerbos.G3.pass} (\V{e3.cerbos.G3.unsafe}) & \V{e3.openfga.G3.pass} (\V{e3.openfga.G3.unsafe}) \\
+G4 & \V{e3.ours-profile.G4.n} & \V{e3.ours-profile.G4.pass} & \V{e3.ours-base.G4.pass} & \V{e3.cerbos.G4.pass} & \V{e3.openfga.G4.pass} (\V{e3.openfga.G4.unsafe}) \\
+G5 & \V{e3.ours-profile.G5.n} & \V{e3.ours-profile.G5.pass} & \V{e3.ours-base.G5.pass} & \V{e3.cerbos.G5.pass} (\V{e3.cerbos.G5.unsafe}) & \V{e3.openfga.G5.pass} \\
+G6 & \V{e3.ours-profile.G6.n} & \V{e3.ours-profile.G6.pass} & \V{e3.ours-base.G6.pass} & \V{e3.cerbos.G6.pass} & \V{e3.openfga.G6.pass} \\
+\midrule
+Total & \V{e3.n} & \V{e3.ours-profile.pass} (\V{e3.ours-profile.unsafe}) & \V{e3.ours-base.pass} (\V{e3.ours-base.unsafe}) & \V{e3.cerbos.pass} (\V{e3.cerbos.unsafe}) & \V{e3.openfga.pass} (\V{e3.openfga.unsafe}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:e3} shows the result. Our PDP with the profile on passes all \V{e3.n} vectors, and did so in each of \V{e3rep.runs} repeated runs. The other three targets pass between \V{e3.cerbos.pass} and \V{e3.openfga.pass}. That is expected, since none of them implements the profile, and a missing decision record or capability is a safe failure. The unsafe failures are the ones that matter.
+
+\begin{itemize}
+\item \textbf{Conflicting copies (G1-02 to G1-04).} Cerbos and OpenFGA read \code{resource.properties.arguments} and ignore the copy in \code{context}, so a request with harmless arguments in one place and destructive ones in the other is permitted whenever the harmless copy is the one they read. Our PDP with the flag off reads the context copy first in some shapes, which is why one of its argument-conflict vectors fails unsafe and the other fails safe. Either way, the answer depends on which copy a PDP happens to read.
+\item \textbf{Redaction (G1-05, G1-07, G1-08).} No target without the profile treats a redacted argument as missing information. A call whose decisive argument was left out is judged as if it had none.
+\item \textbf{History (G3).} All three targets without the profile ignore \code{context.session}, as AuthZEN allows, and permit an outgoing call that follows a secret read.
+\item \textbf{Plans (G4).} Cerbos and our flag-off PDP reject \code{all\_or\_nothing} with 400, which is safe. OpenFGA runs it as \code{execute\_all} and returns each step's own decision, so a PEP that asked for the plan to be approved as a unit gets permits for the steps that passed alone.
+\item \textbf{Batches (BASE-06, BASE-07, G5-05).} Cerbos fails the batch vectors because of the grouping described in Section~\ref{sec:e6}. BASE-08 fails safe: the decisions are refusals.
+\end{itemize}
+
+The vectors are not a verdict on Cerbos or OpenFGA as products. They implement AuthZEN 1.0, and the profile is a proposal. What the vectors show is that the gaps are real in shipping code, that the unsafe direction is common, and that conformance to the proposed rules can be checked by a script.
+
+\section{Latency}
+\label{sec:latency}
+The profile adds work to each request: finding and comparing argument copies, rewriting the shape, checking the history and building the record. We timed \V{e5.ours.n} sequential evaluations of one \code{send\_email} call in shape S2 over a keep-alive connection, after 200 warm-up requests, and repeated this \V{e5.ours.repeats} times. Table~\ref{tab:latency} reports the median over rounds. All PDPs ran on the same shared machine over loopback, so the numbers are indicative only. The profile adds about \V{d.profile.overhead.ms}~ms at the median, and every PDP answers in under 2~ms at the 99th percentile. Latency is not what decides whether a gateway can afford the check.
+
+\begin{table}[t]
+\centering
+\caption{E5: loopback latency of one evaluation, in milliseconds.}
+\label{tab:latency}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+PDP & p50 & p99 \\
+\midrule
+Ours, flag off & \V{e5.ours.p50} & \V{e5.ours.p99} \\
+Ours, profile on & \V{e5.ours-profile.p50} & \V{e5.ours-profile.p99} \\
+Cerbos & \V{e5.cerbos.p50} & \V{e5.cerbos.p99} \\
+OpenFGA & \V{e5.openfga.p50} & \V{e5.openfga.p99} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the measurements say}
+The engines are not the problem. Given the same call with its arguments in the same place, Cerbos and OpenFGA, built on different models, gave R-AD's answer on every AgentDojo call, and our PDP with the profile on gave one answer per call whatever the shape. The problem is that the interface does not say where the arguments go, so a PEP and a PDP can each be right by their own reading and still disagree, and the disagreement is silent. Whether it lets calls through or blocks them depends on how the policy was written, which neither the PEP nor the PDP controls.
+
+The end-to-end run matters because it shows this is not an artefact of our harness. A shipping gateway, with its shipped example configuration, forwarded \V{e4.cerbos-deny/coaz-default.forwarded_oracle_deny} calls that the policy refuses. Adding the arguments to the body fixed it with one line.
+
+\subsection{What carries over beyond AuthZEN}
+Three lessons do not depend on AuthZEN or on these implementations. First, any authorization interface that offers open property bags without saying which one holds what will see the same split between PEP and policy; argument placement is an interface decision, and leaving it to each implementer turns a configuration detail into a security property. Second, a deny rule over an optional input is a fail-open rule. An author who must write deny lists today can refuse a governed call when the argument the rule tests is absent; under S0 that makes the deny idiom behave like the allow idiom, failing closed instead of open. Third, grouping batch items by resource identity is unsafe whenever the decision depends on per-item data outside that identity, which is the normal case for tool calls.
+
+\subsection{What deployers can do now}
+Until the drafts settle, a gateway operator can put the arguments in \code{resource.properties.arguments}, as the one-line change in Section~\ref{sec:e4} does; treat any non-200 response as a refusal; send calls that share a tool name as separate evaluations on PDPs that group batch items; and redact values a PDP cannot carry while listing the redacted keys, with a policy that refuses when a key it reads is listed. None of this needs a new PDP, and the latency in Section~\ref{sec:latency} suggests none of it is expensive.
+
+\subsection{What we suggest for the specifications}
+These are small changes, and none of them needs a new version of AuthZEN.
+\begin{enumerate}
+\item \textbf{COAZ-MCP.} Make the default \code{tools/call} mapping carry the arguments in \code{resource.properties.arguments}, and say what a PDP should do when a call's arguments are absent but the policy needs them. Per-tool mappings can stay for servers that want to rename or split arguments.
+\item \textbf{AuthZEN batch.} Say that a PDP must reject an \code{evaluations\_semantic} value it does not support with an error. Say also that each batch item is evaluated on its own inputs, including its own resource properties.
+\item \textbf{Interop.} Add agent tool-call vectors to the working group's interop suite, starting with the BASE batch vectors and the G1 conflict and redaction vectors. They are short, and they catch exactly the failures found here.
+\end{enumerate}
+
+\subsection{Limits of the profile}
+The profile says where arguments go and how to handle missing or conflicting ones. It does not say what a policy should decide, and it cannot fix a weak policy. History is only as good as what the PEP sends. The capability URN is a placeholder. And the profile has one implementation so far; the vectors make it possible for others to implement and check it, but that has not happened yet.
+
+\section{Threats to validity}
+\label{sec:threats}
+\textbf{One policy.} R-AD is one ordinary data-boundary policy. A different policy would change how many calls are refused, but not the mechanism: a deny rule cannot fire on an argument that is missing, and an allow rule cannot pass without one. Writing R-AD in both idioms for Cerbos shows this directly. The translations were generated from one source and checked against the reference on every call (the S2r column), so the differences in other columns come from the request shape and not from translation errors.
+
+\textbf{Choice of implementations.} Three PDPs and one gateway are not a census. Other AuthZEN implementations, open source and commercial, were not tested, and some may already make different choices. The placement result does not rest on the sample, though. It follows from the specification leaving argument location open and from how deny and allow rules treat an absent attribute, and both external engines failed in the direction their policy idiom predicts.
+
+\textbf{Corpora.} AgentDojo's ground-truth calls are what a correct agent, or a fully successful injection, would do. They are not traces of real agent traffic, and real traffic may repeat tools and mix arguments differently, which matters most for the batch results. BFCL contributes realistic argument values and types, but no policy intent, so we use it only for transport.
+
+\textbf{Versions.} We tested one version of each implementation, pinned and checksum-verified. Later versions may fix the batch and character-set behaviour. The placement gap is in the specifications, not in one release.
+
+\textbf{Our own PDP.} We wrote one of the three PDPs and the profile. We reduced the risk of grading our own work kindly by putting the vectors and runner in the artifact, grading failures by direction, and reporting the shape dependence we found in our own released PDP.
+
+\textbf{Drafts move.} COAZ and COAZ-MCP are drafts, pinned at commit \code{a73f46c} of the working group's repository.
+
+\section{Related work}
+\label{sec:related}
+\textbf{Authorization models, standards and engines.} XACML 3.0~\cite{xacml} defined the PEP--PDP split and a rich request context, and NIST SP 800-162~\cite{abac} gives the attribute-based vocabulary AuthZEN uses. Relationship-based access control~\cite{fong} and Google's Zanzibar~\cite{zanzibar} decide by relationships between objects; OpenFGA follows that line. Open Policy Agent~\cite{opa} and Cedar~\cite{cedar} are policy engines that can sit behind a PDP; Cedar was designed so that policies can be analysed. OAuth Rich Authorization Requests~\cite{rfc9396} carry fine-grained authorization details when a token is issued, which cannot anticipate every call an agent will make later. None of these defines where an agent's tool-call arguments go in an AuthZEN request.
+
+\textbf{Policy analysis and differential testing.} Margrave~\cite{margrave} verifies XACML policies and computes the effect of a policy change, and Cedar's analysability serves the same goal: checking what a policy says. The failures we report are invisible to that kind of analysis, because each policy is correct for the request it expects; the fault is in which request arrives. In method we are closer to differential testing of independent implementations of one security specification, as Frankencerts did for certificate validation~\cite{frankencerts} and T-Reqs for HTTP request parsing~\cite{treqs}. We apply the idea to authorization decisions, with a fixed policy intent as the oracle.
+
+\textbf{MCP and AuthZEN bindings.} MCP~\cite{mcp} standardizes tool calls, with authorization built on OAuth. Hou et al.~\cite{mcplandscape} survey the security threats across an MCP server's lifecycle. COAZ~\cite{coaz} and COAZ-MCP~\cite{coazmcp} map MCP messages onto AuthZEN. They are the closest work to ours, and the default mapping we measure is theirs. Our contribution is not the mapping but evidence of what its default does across implementations.
+
+\textbf{Agent security.} Indirect prompt injection~\cite{greshake} showed that data an agent reads can steer what it does, and InjecAgent~\cite{injecagent} and AgentDojo~\cite{agentdojo} benchmark such attacks and defences in tool-using agents. A second line of work enforces policy outside the model. CaMeL~\cite{camel} separates control flow from untrusted data, FIDES~\cite{fides} applies information-flow control to an agent's planning, and Beurer-Kellner et al.~\cite{designpatterns} catalogue design patterns that limit what an injected agent can do. Progent~\cite{progent} and AgentSpec~\cite{agentspec} enforce privilege and runtime rules on individual tool calls, ShieldAgent~\cite{shieldagent} checks actions against policies extracted from documents, and Conseca~\cite{conseca} generates a policy for each task's context. These works design the check, and they assume the checker sees the call's arguments. We study what happens when the check sits behind a standard interface that several vendors implement, where that assumption depends on a mapping choice the checker does not control.
+
+\section{Conclusion}
+\label{sec:conclusion}
+AuthZEN 1.0 is a good fit for authorizing agent tool calls, and the external PDPs we tested agree with the reference policy once they see the same call. They often do not, because nothing says where the arguments go, and the MCP binding leaves them out by default. On \V{corpus.ad.n} public AgentDojo calls, that default let \V{e1.pdps.cerbos-deny.S0.fail_open_vs_oracle} calls through a deny-rule policy that should have refused them, and the same happened through a shipping gateway. Batches, unknown semantics and rejected characters caused further silent differences. The proposed profile fixes the placement, handles redaction and conflicts, and adds history, plan approval, decision records and discovery, and \V{e3.n} vectors check it mechanically. The changes we suggest to the drafts are small. We hope the measurements help the working group decide whether to make them.
+
+\section*{Data and code availability}
+\label{sec:artifact}
+The artifact for this paper is public at \url{https://github.com/sudheervallandas/authzen-agent-argument-study} (tag \code{jisa-v1}). It contains the patched PDP with the profile behind its flag, the conformance vectors and runner, the corpus extraction scripts with pinned versions and SHA-256 hashes, the policy translations, the experiment harness, \code{reproduce.sh}, a script that downloads the pinned Cerbos, OpenFGA and agentgateway release binaries and checks them against the projects' published checksums, the raw JSON-lines logs, the summary JSON files, and \code{paper/make\_numbers.py}, which generates every number reported here from those files. The released PDP that the artifact patches is open source at \url{https://github.com/sudheervallandas/authzen-predict-then-compile} (commit \code{c10c4b1}). The artifact will be archived with a DOI on acceptance.
+
+\section*{Declaration of competing interest}
+The author maintains \code{predict-then-compile} and \code{authzen-predict-then-compile}, the open-source projects used as one of the PDPs in this study. The author has no other competing interests. This work was done independently, in a personal capacity, and is not connected to the author's employer.
+
+\section*{Funding}
+This research received no specific grant from any funding agency in the public, commercial or not-for-profit sectors.
+
+\section*{CRediT authorship contribution statement}
+Sudheer Kumar Vallandas: Conceptualization, Methodology, Software, Validation, Investigation, Writing -- original draft, Writing -- review and editing.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work, the author used Grok (xAI) to help write experiment and analysis scripts and to improve the language of the manuscript. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication.
+
+\bibliographystyle{elsarticle-num}
+{\raggedright
+\bibliography{references}
+}
+
+\end{document}

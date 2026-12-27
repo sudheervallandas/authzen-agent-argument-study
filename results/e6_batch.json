@@ -1,0 +1,42 @@
+{
+ "cerbos-deny": {
+  "batches": 89,
+  "batches_repeating_a_tool": 26,
+  "items": 352,
+  "mismatched_items": 2,
+  "batch_permits_single_denies": 0,
+  "batch_denies_single_permits": 2,
+  "batches_affected": 2,
+  "batch_http_errors": 0
+ },
+ "openfga": {
+  "batches": 89,
+  "batches_repeating_a_tool": 26,
+  "items": 352,
+  "mismatched_items": 0,
+  "batch_permits_single_denies": 0,
+  "batch_denies_single_permits": 0,
+  "batches_affected": 0,
+  "batch_http_errors": 0
+ },
+ "ours": {
+  "batches": 89,
+  "batches_repeating_a_tool": 26,
+  "items": 352,
+  "mismatched_items": 0,
+  "batch_permits_single_denies": 0,
+  "batch_denies_single_permits": 0,
+  "batches_affected": 0,
+  "batch_http_errors": 0
+ },
+ "ours-profile": {
+  "batches": 89,
+  "batches_repeating_a_tool": 26,
+  "items": 352,
+  "mismatched_items": 0,
+  "batch_permits_single_denies": 0,
+  "batch_denies_single_permits": 0,
+  "batches_affected": 0,
+  "batch_http_errors": 0
+ }
+}

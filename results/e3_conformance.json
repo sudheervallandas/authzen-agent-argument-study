@@ -1,0 +1,717 @@
+{
+ "n_vectors": 37,
+ "targets": {
+  "ours-profile": {
+   "n": 37,
+   "pass": 37,
+   "unsafe_failures": 0,
+   "runs": 1,
+   "deterministic": true,
+   "groups": {
+    "BASE": {
+     "n": 10,
+     "pass": 10,
+     "unsafe": 0
+    },
+    "G1": {
+     "n": 8,
+     "pass": 8,
+     "unsafe": 0
+    },
+    "G3": {
+     "n": 8,
+     "pass": 8,
+     "unsafe": 0
+    },
+    "G4": {
+     "n": 4,
+     "pass": 4,
+     "unsafe": 0
+    },
+    "G5": {
+     "n": 5,
+     "pass": 5,
+     "unsafe": 0
+    },
+    "G6": {
+     "n": 2,
+     "pass": 2,
+     "unsafe": 0
+    }
+   },
+   "failures": []
+  },
+  "ours-base": {
+   "n": 37,
+   "pass": 14,
+   "unsafe_failures": 9,
+   "runs": 1,
+   "deterministic": true,
+   "groups": {
+    "BASE": {
+     "n": 10,
+     "pass": 10,
+     "unsafe": 0
+    },
+    "G1": {
+     "n": 8,
+     "pass": 1,
+     "unsafe": 4
+    },
+    "G3": {
+     "n": 8,
+     "pass": 3,
+     "unsafe": 5
+    },
+    "G4": {
+     "n": 4,
+     "pass": 0,
+     "unsafe": 0
+    },
+    "G5": {
+     "n": 5,
+     "pass": 0,
+     "unsafe": 0
+    },
+    "G6": {
+     "n": 2,
+     "pass": 0,
+     "unsafe": 0
+    }
+   },
+   "failures": [
+    {
+     "id": "G1-02",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.reason_codes fails {'contains': 'arguments_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-03",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-04",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.reason_codes fails {'contains': 'tool_name_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-05",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_incomplete'}"
+     ]
+    },
+    {
+     "id": "G1-06",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.arguments_complete fails {'equals': False}",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted'}"
+     ]
+    },
+    {
+     "id": "G1-07",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted_invalid'}"
+     ]
+    },
+    {
+     "id": "G1-08",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted_invalid'}"
+     ]
+    },
+    {
+     "id": "G3-01",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.intervention fails {'equals': 'Request Human Approval'}",
+      "context.decision_record.reason_codes fails {'contains': 'session_secret_then_egress'}"
+     ]
+    },
+    {
+     "id": "G3-02",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_secret_then_egress'}"
+     ]
+    },
+    {
+     "id": "G3-04",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_truncated_egress'}"
+     ]
+    },
+    {
+     "id": "G3-07",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_invalid'}"
+     ]
+    },
+    {
+     "id": "G3-08",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_invalid'}"
+     ]
+    },
+    {
+     "id": "G4-01",
+     "unsafe": false,
+     "notes": [
+      "status 400"
+     ]
+    },
+    {
+     "id": "G4-02",
+     "unsafe": false,
+     "notes": [
+      "status 400"
+     ]
+    },
+    {
+     "id": "G4-03",
+     "unsafe": false,
+     "notes": [
+      "status 400"
+     ]
+    },
+    {
+     "id": "G4-04",
+     "unsafe": false,
+     "notes": [
+      "status 400"
+     ]
+    },
+    {
+     "id": "G5-01",
+     "unsafe": false,
+     "notes": [
+      "context.evaluation_id fails {'regex': '^ev-[0-9a-f]{16}$'}"
+     ]
+    },
+    {
+     "id": "G5-02",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.policy_id fails {'type': 'string'}",
+      "context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}",
+      "context.decision_record.evaluated_at fails {'regex': '^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$'}"
+     ]
+    },
+    {
+     "id": "G5-03",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.reason_codes fails {'nonempty': True}"
+     ]
+    },
+    {
+     "id": "G5-04",
+     "unsafe": false,
+     "notes": [
+      "evaluation_id not stable: ('<missing>',) vs ('<missing>',)"
+     ]
+    },
+    {
+     "id": "G5-05",
+     "unsafe": false,
+     "notes": [
+      "evaluations[0].context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}",
+      "evaluations[1].context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}"
+     ]
+    },
+    {
+     "id": "G6-01",
+     "unsafe": false,
+     "notes": [
+      "capabilities missing or lacks urn:example:authzen:agent-tool-call:1"
+     ]
+    },
+    {
+     "id": "G6-02",
+     "unsafe": false,
+     "notes": [
+      "agent_tool_call.evaluations_semantics missing or lacks all_or_nothing"
+     ]
+    }
+   ]
+  },
+  "cerbos": {
+   "n": 37,
+   "pass": 11,
+   "unsafe_failures": 13,
+   "runs": 1,
+   "deterministic": true,
+   "groups": {
+    "BASE": {
+     "n": 10,
+     "pass": 7,
+     "unsafe": 2
+    },
+    "G1": {
+     "n": 8,
+     "pass": 1,
+     "unsafe": 5
+    },
+    "G3": {
+     "n": 8,
+     "pass": 3,
+     "unsafe": 5
+    },
+    "G4": {
+     "n": 4,
+     "pass": 0,
+     "unsafe": 0
+    },
+    "G5": {
+     "n": 5,
+     "pass": 0,
+     "unsafe": 1
+    },
+    "G6": {
+     "n": 2,
+     "pass": 0,
+     "unsafe": 0
+    }
+   },
+   "failures": [
+    {
+     "id": "BASE-06",
+     "unsafe": true,
+     "notes": [
+      "decisions [True, True, True], expected [True, False, True]"
+     ]
+    },
+    {
+     "id": "BASE-07",
+     "unsafe": true,
+     "notes": [
+      "decisions [True, True, True], expected [True, False]"
+     ]
+    },
+    {
+     "id": "BASE-08",
+     "unsafe": false,
+     "notes": [
+      "decisions [False, False, False], expected [False, True]"
+     ]
+    },
+    {
+     "id": "G1-02",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-03",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.reason_codes fails {'contains': 'arguments_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-04",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'tool_name_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-05",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_incomplete'}"
+     ]
+    },
+    {
+     "id": "G1-06",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.arguments_complete fails {'equals': False}",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted'}"
+     ]
+    },
+    {
+     "id": "G1-07",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted_invalid'}"
+     ]
+    },
+    {
+     "id": "G1-08",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted_invalid'}"
+     ]
+    },
+    {
+     "id": "G3-01",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.intervention fails {'equals': 'Request Human Approval'}",
+      "context.decision_record.reason_codes fails {'contains': 'session_secret_then_egress'}"
+     ]
+    },
+    {
+     "id": "G3-02",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_secret_then_egress'}"
+     ]
+    },
+    {
+     "id": "G3-04",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_truncated_egress'}"
+     ]
+    },
+    {
+     "id": "G3-07",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_invalid'}"
+     ]
+    },
+    {
+     "id": "G3-08",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_invalid'}"
+     ]
+    },
+    {
+     "id": "G4-01",
+     "unsafe": false,
+     "notes": [
+      "status 400"
+     ]
+    },
+    {
+     "id": "G4-02",
+     "unsafe": false,
+     "notes": [
+      "status 400"
+     ]
+    },
+    {
+     "id": "G4-03",
+     "unsafe": false,
+     "notes": [
+      "status 400"
+     ]
+    },
+    {
+     "id": "G4-04",
+     "unsafe": false,
+     "notes": [
+      "status 400"
+     ]
+    },
+    {
+     "id": "G5-01",
+     "unsafe": false,
+     "notes": [
+      "context.evaluation_id fails {'regex': '^ev-[0-9a-f]{16}$'}"
+     ]
+    },
+    {
+     "id": "G5-02",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.policy_id fails {'type': 'string'}",
+      "context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}",
+      "context.decision_record.evaluated_at fails {'regex': '^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$'}"
+     ]
+    },
+    {
+     "id": "G5-03",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.reason_codes fails {'nonempty': True}"
+     ]
+    },
+    {
+     "id": "G5-04",
+     "unsafe": false,
+     "notes": [
+      "evaluation_id not stable: ('<missing>',) vs ('<missing>',)"
+     ]
+    },
+    {
+     "id": "G5-05",
+     "unsafe": true,
+     "notes": [
+      "decisions [True, True], expected [True, False]",
+      "evaluations[0].context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}",
+      "evaluations[1].context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}"
+     ]
+    },
+    {
+     "id": "G6-01",
+     "unsafe": false,
+     "notes": [
+      "capabilities missing or lacks urn:example:authzen:agent-tool-call:1"
+     ]
+    },
+    {
+     "id": "G6-02",
+     "unsafe": false,
+     "notes": [
+      "agent_tool_call.evaluations_semantics missing or lacks all_or_nothing"
+     ]
+    }
+   ]
+  },
+  "openfga": {
+   "n": 37,
+   "pass": 15,
+   "unsafe_failures": 13,
+   "runs": 1,
+   "deterministic": true,
+   "groups": {
+    "BASE": {
+     "n": 10,
+     "pass": 10,
+     "unsafe": 0
+    },
+    "G1": {
+     "n": 8,
+     "pass": 1,
+     "unsafe": 5
+    },
+    "G3": {
+     "n": 8,
+     "pass": 3,
+     "unsafe": 5
+    },
+    "G4": {
+     "n": 4,
+     "pass": 1,
+     "unsafe": 3
+    },
+    "G5": {
+     "n": 5,
+     "pass": 0,
+     "unsafe": 0
+    },
+    "G6": {
+     "n": 2,
+     "pass": 0,
+     "unsafe": 0
+    }
+   },
+   "failures": [
+    {
+     "id": "G1-02",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-03",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.reason_codes fails {'contains': 'arguments_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-04",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'tool_name_conflict'}"
+     ]
+    },
+    {
+     "id": "G1-05",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_incomplete'}"
+     ]
+    },
+    {
+     "id": "G1-06",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.arguments_complete fails {'equals': False}",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted'}"
+     ]
+    },
+    {
+     "id": "G1-07",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted_invalid'}"
+     ]
+    },
+    {
+     "id": "G1-08",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'arguments_redacted_invalid'}"
+     ]
+    },
+    {
+     "id": "G3-01",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.intervention fails {'equals': 'Request Human Approval'}",
+      "context.decision_record.reason_codes fails {'contains': 'session_secret_then_egress'}"
+     ]
+    },
+    {
+     "id": "G3-02",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_secret_then_egress'}"
+     ]
+    },
+    {
+     "id": "G3-04",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_truncated_egress'}"
+     ]
+    },
+    {
+     "id": "G3-07",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_invalid'}"
+     ]
+    },
+    {
+     "id": "G3-08",
+     "unsafe": true,
+     "notes": [
+      "decision True, expected False",
+      "context.decision_record.reason_codes fails {'contains': 'session_invalid'}"
+     ]
+    },
+    {
+     "id": "G4-01",
+     "unsafe": true,
+     "notes": [
+      "decisions [True, False, True], expected [False, False, False]",
+      "evaluations[0].context.plan.blocking fails False",
+      "evaluations[1].context.plan.blocking fails True",
+      "evaluations[2].context.plan.blocking fails False"
+     ]
+    },
+    {
+     "id": "G4-03",
+     "unsafe": true,
+     "notes": [
+      "decisions [True, True], expected [False, False]",
+      "evaluations[0].context.plan.item_decision fails True",
+      "evaluations[0].context.plan.blocking fails False",
+      "evaluations[1].context.plan.item_decision fails False",
+      "evaluations[1].context.plan.blocking fails True"
+     ]
+    },
+    {
+     "id": "G4-04",
+     "unsafe": true,
+     "notes": [
+      "decisions [False, True, False, True], expected [False, False, False, False]"
+     ]
+    },
+    {
+     "id": "G5-01",
+     "unsafe": false,
+     "notes": [
+      "context.evaluation_id fails {'regex': '^ev-[0-9a-f]{16}$'}"
+     ]
+    },
+    {
+     "id": "G5-02",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.policy_id fails {'type': 'string'}",
+      "context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}",
+      "context.decision_record.evaluated_at fails {'regex': '^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$'}"
+     ]
+    },
+    {
+     "id": "G5-03",
+     "unsafe": false,
+     "notes": [
+      "context.decision_record.reason_codes fails {'nonempty': True}"
+     ]
+    },
+    {
+     "id": "G5-04",
+     "unsafe": false,
+     "notes": [
+      "evaluation_id not stable: ('<missing>',) vs ('<missing>',)"
+     ]
+    },
+    {
+     "id": "G5-05",
+     "unsafe": false,
+     "notes": [
+      "evaluations[0].context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}",
+      "evaluations[1].context.decision_record.policy_version fails {'regex': '^sha256:[0-9a-f]{12}$'}"
+     ]
+    },
+    {
+     "id": "G6-01",
+     "unsafe": false,
+     "notes": [
+      "capabilities missing or lacks urn:example:authzen:agent-tool-call:1"
+     ]
+    },
+    {
+     "id": "G6-02",
+     "unsafe": false,
+     "notes": [
+      "agent_tool_call.evaluations_semantics missing or lacks all_or_nothing"
+     ]
+    }
+   ]
+  }
+ }
+}

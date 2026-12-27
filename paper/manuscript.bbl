@@ -1,0 +1,214 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{greshake}
+K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, M.~Fritz, Not what
+  you've signed up for: Compromising real-world {LLM}-integrated applications
+  with indirect prompt injection, in: Proc. 16th ACM Workshop on Artificial
+  Intelligence and Security (AISec '23), 2023, pp. 79--90.
+\newblock \href {https://doi.org/10.1145/3605764.3623985}
+  {\path{doi:10.1145/3605764.3623985}}.
+
+\bibitem{authzen10}
+O.~Gazitt, D.~Brossard, A.~Tulshibagwale, Authorization {API} 1.0, OpenID
+  Foundation Final Specification, 11 January 2026.
+  \url{https://openid.net/specs/authorization-api-1_0.html} (2026).
+
+\bibitem{authzenrepo}
+{OpenID AuthZEN Working Group}, {AuthZEN} specifications and interop test
+  runner, \url{https://github.com/openid/authzen}, commit a73f46c, 18 December
+  2026 (2026).
+
+\bibitem{coazmcp}
+A.~Tulshibagwale, A.~Olivier, {COAZ-MCP} 2026-07-28: {COAZ} binding for the
+  {Model Context Protocol}, OpenID AuthZEN Working Group draft,
+  \url{https://openid.github.io/authzen/authzen-coaz-mcp-binding-1_0.html}
+  (2026).
+
+\bibitem{agentgateway}
+{agentgateway}, agentgateway v1.8.1, the \texttt{examples/mcp-authzen}
+  configuration, and the {CEL} variable reference,
+  \url{https://github.com/agentgateway/agentgateway}, accessed 27 December 2026
+  (2026).
+
+\bibitem{frankencerts}
+C.~Brubaker, S.~Jana, B.~Ray, S.~Khurshid, V.~Shmatikov, Using {Frankencerts}
+  for automated adversarial testing of certificate validation in {SSL/TLS}
+  implementations, in: Proc. 2014 IEEE Symposium on Security and Privacy (SP),
+  2014, pp. 114--129.
+\newblock \href {https://doi.org/10.1109/SP.2014.15}
+  {\path{doi:10.1109/SP.2014.15}}.
+
+\bibitem{treqs}
+B.~Jabiyev, S.~Sprecher, K.~Onarlioglu, E.~Kirda, {T-Reqs}: {HTTP} request
+  smuggling with differential fuzzing, in: Proc. 2021 ACM SIGSAC Conference on
+  Computer and Communications Security (CCS '21), 2021, pp. 1805--1820.
+\newblock \href {https://doi.org/10.1145/3460120.3485384}
+  {\path{doi:10.1145/3460120.3485384}}.
+
+\bibitem{cerbos}
+{Cerbos}, Cerbos {PDP} v0.58.0: source and {API} documentation,
+  \url{https://github.com/cerbos/cerbos/tree/v0.58.0}, files
+  \texttt{docs/modules/api/pages/index.adoc} and
+  \texttt{internal/svc/authzen\_svc.go}; accessed 27 December 2026 (2026).
+
+\bibitem{openfga}
+{OpenFGA}, {AuthZEN} {API} (experimental), and {OpenFGA} release v1.23.1,
+  \url{https://openfga.dev/docs/interacting/authzen}, accessed 27 December 2026
+  (2026).
+
+\bibitem{ptc}
+S.~K. Vallandas, Predict-then-compile: Deterministic policy compilation for
+  auditable, policy-swappable guardrails on {AI} agent actions, Preprint,
+  Zenodo (2026).
+\newblock \href {https://doi.org/10.5281/zenodo.24619316}
+  {\path{doi:10.5281/zenodo.24619316}}.
+
+\bibitem{agentdojo}
+E.~Debenedetti, J.~Zhang, M.~Balunović, L.~Beurer-Kellner, M.~Fischer,
+  F.~Tramèr, {AgentDojo}: A dynamic environment to evaluate prompt injection
+  attacks and defenses for {LLM} agents, in: Advances in Neural Information
+  Processing Systems 37 (NeurIPS 2024), Datasets and Benchmarks Track, 2024,
+  pp. 82895--82920.
+\newblock \href {https://doi.org/10.52202/079017-2636}
+  {\path{doi:10.52202/079017-2636}}.
+
+\bibitem{bfcl}
+S.~G. Patil, H.~Mao, F.~Yan, C.~C.-J. Ji, V.~Suresh, I.~Stoica, J.~E. Gonzalez,
+  The {Berkeley Function Calling Leaderboard} ({BFCL}): From tool use to
+  agentic evaluation of large language models, in: Proc. 42nd International
+  Conference on Machine Learning (ICML 2025), PMLR 267, 2025, pp. 48371--48392.
+
+\bibitem{coaz}
+A.~Olivier, A.~Tulshibagwale, {COAZ}: A framework for mapping information
+  models to {AuthZEN} authorization requests -- draft 1, OpenID AuthZEN Working
+  Group draft,
+  \url{https://openid.github.io/authzen/authzen-coaz-framework-1_0.html}
+  (2026).
+
+\bibitem{mcp}
+{Model Context Protocol}, Specification, version 2026-07-28,
+  \url{https://modelcontextprotocol.io/specification/2026-07-28} (2026).
+
+\bibitem{obligations}
+A.~Babeanu, {AuthZEN} obligations core -- draft 1, OpenID AuthZEN Working
+  Group, 6 October 2026.
+  \url{https://openid.github.io/authzen/authzen-obligations-core-1_0.html}
+  (2026).
+
+\bibitem{approval}
+K.~McGuinness, {AuthZEN} access request and approval profile -- draft 1, OpenID
+  AuthZEN Working Group,
+  \url{https://openid.github.io/authzen/authzen-access-request-approval-profile-1_0.html}
+  (2026).
+
+\bibitem{cel}
+{Google}, Common expression language ({CEL}) specification,
+  \url{https://github.com/google/cel-spec}, accessed 27 December 2026 (2026).
+
+\bibitem{zanzibar}
+R.~Pang, R.~Cáceres, M.~Burrows, Z.~Chen, P.~Dave, N.~Germer, A.~Golynski,
+  K.~Graney, N.~Kang, L.~Kissner, J.~L. Korn, A.~Parmar, C.~D. Richards,
+  M.~Wang, Zanzibar: {Google's} consistent, global authorization system, in:
+  Proc. 2019 USENIX Annual Technical Conference (USENIX ATC '19), 2019, pp.
+  33--46.
+
+\bibitem{xacml}
+E.~Rissanen, e{X}tensible access control markup language ({XACML}) version 3.0,
+  OASIS Standard, 22 January 2013.
+  \url{http://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html}
+  (2013).
+
+\bibitem{abac}
+V.~C. Hu, D.~Ferraiolo, R.~Kuhn, A.~Schnitzer, K.~Sandlin, R.~Miller,
+  K.~Scarfone, Guide to attribute based access control ({ABAC}) definition and
+  considerations, Tech. Rep. NIST SP 800-162, National Institute of Standards
+  and Technology (2014).
+\newblock \href {https://doi.org/10.6028/NIST.SP.800-162}
+  {\path{doi:10.6028/NIST.SP.800-162}}.
+
+\bibitem{fong}
+P.~W.~L. Fong, Relationship-based access control: Protection model and policy
+  language, in: Proc. First ACM Conference on Data and Application Security and
+  Privacy (CODASPY '11), 2011, pp. 191--202.
+\newblock \href {https://doi.org/10.1145/1943513.1943539}
+  {\path{doi:10.1145/1943513.1943539}}.
+
+\bibitem{opa}
+{Open Policy Agent}, Open policy agent documentation, Cloud Native Computing
+  Foundation, accessed 27 December 2026.
+  \url{https://www.openpolicyagent.org/docs} (2026).
+
+\bibitem{cedar}
+J.~W. Cutler, C.~Disselkoen, A.~Eline, S.~He, K.~Headley, M.~Hicks, K.~Hietala,
+  E.~Ioannidis, J.~Kastner, A.~Mamat, D.~McAdams, M.~McCutchen, N.~Rungta,
+  E.~Torlak, A.~M. Wells, Cedar: A new language for expressive, fast, safe, and
+  analyzable authorization, Proc. ACM Program. Lang. 8~(OOPSLA1) (2024)
+  670--697.
+\newblock \href {https://doi.org/10.1145/3649835} {\path{doi:10.1145/3649835}}.
+
+\bibitem{rfc9396}
+T.~Lodderstedt, J.~Richer, B.~Campbell, {OAuth} 2.0 rich authorization
+  requests, RFC 9396 (2023).
+\newblock \href {https://doi.org/10.17487/RFC9396}
+  {\path{doi:10.17487/RFC9396}}.
+
+\bibitem{margrave}
+K.~Fisler, S.~Krishnamurthi, L.~A. Meyerovich, M.~C. Tschantz, Verification and
+  change-impact analysis of access-control policies, in: Proc. 27th
+  International Conference on Software Engineering (ICSE '05), 2005, pp.
+  196--205.
+\newblock \href {https://doi.org/10.1145/1062455.1062502}
+  {\path{doi:10.1145/1062455.1062502}}.
+
+\bibitem{mcplandscape}
+X.~Hou, Y.~Zhao, S.~Wang, H.~Wang, Model context protocol ({MCP}): Landscape,
+  security threats, and future research directions, arXiv:2503.23278 (2025).
+
+\bibitem{injecagent}
+Q.~Zhan, Z.~Liang, Z.~Ying, D.~Kang, {InjecAgent}: Benchmarking indirect prompt
+  injections in tool-integrated large language model agents, in: Findings of
+  the Association for Computational Linguistics: ACL 2024, 2024, pp.
+  10471--10506.
+\newblock \href {https://doi.org/10.18653/v1/2024.findings-acl.624}
+  {\path{doi:10.18653/v1/2024.findings-acl.624}}.
+
+\bibitem{camel}
+E.~Debenedetti, I.~Shumailov, T.~Fan, J.~Hayes, N.~Carlini, D.~Fabian, C.~Kern,
+  C.~Shi, A.~Terzis, F.~Tramèr, Defeating prompt injections by design,
+  arXiv:2503.18813 (2025).
+
+\bibitem{fides}
+M.~Costa, B.~K{\"o}pf, A.~Kolluri, A.~Paverd, M.~Russinovich, A.~Salem,
+  S.~Tople, L.~Wutschitz, S.~Zanella-B{\'e}guelin, Securing {AI} agents with
+  information-flow control, arXiv:2505.23643 (2025).
+
+\bibitem{designpatterns}
+L.~Beurer-Kellner, B.~Buesser, A.-M. Cre{\c{t}}u, E.~Debenedetti, D.~Dobos,
+  D.~Fabian, M.~Fischer, D.~Froelicher, K.~Grosse, D.~Naeff, E.~Ozoani,
+  A.~Paverd, F.~Tram{\`e}r, V.~Volhejn, Design patterns for securing {LLM}
+  agents against prompt injections, arXiv:2506.08837 (2025).
+
+\bibitem{progent}
+T.~Shi, J.~He, Z.~Wang, H.~Li, L.~Wu, W.~Guo, D.~Song, Progent: Securing {AI}
+  agents with privilege control, arXiv:2504.11703 (2025).
+
+\bibitem{agentspec}
+H.~Wang, C.~M. Poskitt, J.~Sun, {AgentSpec}: Customizable runtime enforcement
+  for safe and reliable {LLM} agents, in: Proc. IEEE/ACM 48th International
+  Conference on Software Engineering (ICSE '26), 2026, pp. 2938--2950,
+  arXiv:2503.18666.
+
+\bibitem{shieldagent}
+Z.~Chen, M.~Kang, B.~Li, {ShieldAgent}: Shielding agents via verifiable safety
+  policy reasoning, arXiv:2503.22738 (2025).
+
+\bibitem{conseca}
+L.~Tsai, E.~Bagdasarian, Contextual agent security: A policy for every purpose,
+  arXiv:2501.17070 (2025).
+
+\end{thebibliography}

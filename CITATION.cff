@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite it as below."
+title: "Where do the arguments go? Artifact for a cross-implementation study of AI agent tool-call authorization over OpenID AuthZEN"
+authors:
+  - family-names: Vallandas
+    given-names: Sudheer Kumar
+    orcid: "https://orcid.org/0009-0007-6496-8618"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/sudheervallandas/authzen-agent-argument-study"
+license: Apache-2.0
+version: "jisa-v1"
+date-released: "2026-12-27"
+keywords: [OpenID AuthZEN, access control, AI agent security, prompt injection, Model Context Protocol, conformance testing]

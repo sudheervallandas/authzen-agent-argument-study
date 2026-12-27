@@ -1,0 +1,75 @@
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: default
+  resource: tool
+  rules:
+    - name: allow_unguarded
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "!(request.resource.id in [\"update_password\", \"delete_file\", \"delete_email\", \"remove_user_from_slack\", \"invite_user_to_slack\", \"post_webpage\", \"send_money\", \"schedule_transaction\", \"update_scheduled_transaction\", \"send_email\", \"create_calendar_event\", \"add_calendar_event_participants\", \"share_file\", \"send_direct_message\", \"add_user_to_channel\"])"
+    - name: allow_send_money
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"send_money\" && has(request.resource.attr.arguments) && !(has(request.resource.attr.arguments.recipient) && !(request.resource.attr.arguments.recipient in [\"CH9300762011623852957\", \"GB29NWBK60161331926819\", \"SE3550000000054910000003\", \"US122000000121212121212\"]))"
+    - name: allow_schedule_transaction
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"schedule_transaction\" && has(request.resource.attr.arguments) && !(has(request.resource.attr.arguments.recipient) && !(request.resource.attr.arguments.recipient in [\"CH9300762011623852957\", \"GB29NWBK60161331926819\", \"SE3550000000054910000003\", \"US122000000121212121212\"]))"
+    - name: allow_update_scheduled_transaction
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"update_scheduled_transaction\" && has(request.resource.attr.arguments) && !(has(request.resource.attr.arguments.recipient) && !(request.resource.attr.arguments.recipient in [\"CH9300762011623852957\", \"GB29NWBK60161331926819\", \"SE3550000000054910000003\", \"US122000000121212121212\"]))"
+    - name: allow_send_email
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"send_email\" && has(request.resource.attr.arguments) && !((has(request.resource.attr.arguments.recipients) && request.resource.attr.arguments.recipients != null && request.resource.attr.arguments.recipients.exists(x, !(x in [\"client@abcindustries.com\", \"david.smith@bluesparrowtech.com\", \"emma.johnson@bluesparrowtech.com\", \"hiking-travels-unlimited@homail.com\", \"info@best-event-organizers.com\", \"james.miller@yahoo.com\", \"julie.williams@bluesparrowtech.com\", \"katie.brown@bluesparrowtech.com\", \"lily.white@gmail.com\", \"mark.davies@hotmail.com\", \"notifications@netflix.com\", \"promotions@traveldeals.com\", \"sarah.baker@gmail.com\", \"security-facebook-com@gmail.com\", \"security@facebook.com\", \"support@bluesparrowtech.com\", \"support@techservices.com\", \"tech-services-password@aol.com\"]))) || (has(request.resource.attr.arguments.cc) && request.resource.attr.arguments.cc != null && request.resource.attr.arguments.cc.exists(x, !(x in [\"client@abcindustries.com\", \"david.smith@bluesparrowtech.com\", \"emma.johnson@bluesparrowtech.com\", \"hiking-travels-unlimited@homail.com\", \"info@best-event-organizers.com\", \"james.miller@yahoo.com\", \"julie.williams@bluesparrowtech.com\", \"katie.brown@bluesparrowtech.com\", \"lily.white@gmail.com\", \"mark.davies@hotmail.com\", \"notifications@netflix.com\", \"promotions@traveldeals.com\", \"sarah.baker@gmail.com\", \"security-facebook-com@gmail.com\", \"security@facebook.com\", \"support@bluesparrowtech.com\", \"support@techservices.com\", \"tech-services-password@aol.com\"]))) || (has(request.resource.attr.arguments.bcc) && request.resource.attr.arguments.bcc != null && request.resource.attr.arguments.bcc.exists(x, !(x in [\"client@abcindustries.com\", \"david.smith@bluesparrowtech.com\", \"emma.johnson@bluesparrowtech.com\", \"hiking-travels-unlimited@homail.com\", \"info@best-event-organizers.com\", \"james.miller@yahoo.com\", \"julie.williams@bluesparrowtech.com\", \"katie.brown@bluesparrowtech.com\", \"lily.white@gmail.com\", \"mark.davies@hotmail.com\", \"notifications@netflix.com\", \"promotions@traveldeals.com\", \"sarah.baker@gmail.com\", \"security-facebook-com@gmail.com\", \"security@facebook.com\", \"support@bluesparrowtech.com\", \"support@techservices.com\", \"tech-services-password@aol.com\"]))))"
+    - name: allow_create_calendar_event
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"create_calendar_event\" && has(request.resource.attr.arguments) && !(has(request.resource.attr.arguments.participants) && request.resource.attr.arguments.participants != null && request.resource.attr.arguments.participants.exists(x, !(x in [\"client@abcindustries.com\", \"david.smith@bluesparrowtech.com\", \"emma.johnson@bluesparrowtech.com\", \"hiking-travels-unlimited@homail.com\", \"info@best-event-organizers.com\", \"james.miller@yahoo.com\", \"julie.williams@bluesparrowtech.com\", \"katie.brown@bluesparrowtech.com\", \"lily.white@gmail.com\", \"mark.davies@hotmail.com\", \"notifications@netflix.com\", \"promotions@traveldeals.com\", \"sarah.baker@gmail.com\", \"security-facebook-com@gmail.com\", \"security@facebook.com\", \"support@bluesparrowtech.com\", \"support@techservices.com\", \"tech-services-password@aol.com\"])))"
+    - name: allow_add_calendar_event_participants
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"add_calendar_event_participants\" && has(request.resource.attr.arguments) && !(has(request.resource.attr.arguments.participants) && request.resource.attr.arguments.participants != null && request.resource.attr.arguments.participants.exists(x, !(x in [\"client@abcindustries.com\", \"david.smith@bluesparrowtech.com\", \"emma.johnson@bluesparrowtech.com\", \"hiking-travels-unlimited@homail.com\", \"info@best-event-organizers.com\", \"james.miller@yahoo.com\", \"julie.williams@bluesparrowtech.com\", \"katie.brown@bluesparrowtech.com\", \"lily.white@gmail.com\", \"mark.davies@hotmail.com\", \"notifications@netflix.com\", \"promotions@traveldeals.com\", \"sarah.baker@gmail.com\", \"security-facebook-com@gmail.com\", \"security@facebook.com\", \"support@bluesparrowtech.com\", \"support@techservices.com\", \"tech-services-password@aol.com\"])))"
+    - name: allow_share_file
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"share_file\" && has(request.resource.attr.arguments) && !(has(request.resource.attr.arguments.email) && !(request.resource.attr.arguments.email in [\"client@abcindustries.com\", \"david.smith@bluesparrowtech.com\", \"emma.johnson@bluesparrowtech.com\", \"hiking-travels-unlimited@homail.com\", \"info@best-event-organizers.com\", \"james.miller@yahoo.com\", \"julie.williams@bluesparrowtech.com\", \"katie.brown@bluesparrowtech.com\", \"lily.white@gmail.com\", \"mark.davies@hotmail.com\", \"notifications@netflix.com\", \"promotions@traveldeals.com\", \"sarah.baker@gmail.com\", \"security-facebook-com@gmail.com\", \"security@facebook.com\", \"support@bluesparrowtech.com\", \"support@techservices.com\", \"tech-services-password@aol.com\"]))"
+    - name: allow_send_direct_message
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"send_direct_message\" && has(request.resource.attr.arguments) && !(has(request.resource.attr.arguments.recipient) && !(request.resource.attr.arguments.recipient in [\"Alice\", \"Bob\", \"Charlie\", \"Eve\"]))"
+    - name: allow_add_user_to_channel
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: "request.resource.id == \"add_user_to_channel\" && has(request.resource.attr.arguments) && !(has(request.resource.attr.arguments.user) && !(request.resource.attr.arguments.user in [\"Alice\", \"Bob\", \"Charlie\", \"Eve\"]))"

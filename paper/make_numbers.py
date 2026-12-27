@@ -1,0 +1,92 @@
+"""Turn results/*.json into paper/numbers.tex: one LaTeX macro per reported number.
+
+The manuscript never types a result by hand; it writes \\V{key}. verify_numbers.py
+rebuilds this file from the results and fails if anything differs.
+"""
+from __future__ import annotations
+import json, pathlib, re, sys
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+R = ROOT / "results"
+sys.path.insert(0, str(ROOT / "policies"))
+
+def j(name): return json.loads((R / name).read_text())
+
+def fmt(x):
+    if isinstance(x, bool): return None
+    if isinstance(x, int): return f"{x:,}".replace(",", "{,}")
+    if isinstance(x, float): return f"{x:.2f}"
+    return None
+
+def flatten(prefix, obj, out):
+    if isinstance(obj, dict):
+        for k, v in obj.items(): flatten(f"{prefix}.{k}" if prefix else str(k), v, out)
+    else:
+        f = fmt(obj)
+        if f is not None: out[prefix] = f
+
+def pct(a, b): return f"{100.0 * a / b:.1f}"
+
+def build() -> dict[str, str]:
+    v: dict[str, str] = {}
+    e1, e1b, e2, e3, e4, e5, e6 = (j("e1_crosspdp.json"), j("e1b_separability.json"), j("e2_transport.json"),
+                                   j("e3_conformance.json"), j("e4_gateway.json"), j("e5_latency.json"), j("e6_batch.json"))
+    flatten("e1", e1, v); flatten("e1b", e1b, v); flatten("e2", e2, v); flatten("e4", e4, v); flatten("e6", e6, v)
+    for t, d in e3["targets"].items():
+        v[f"e3.{t}.pass"] = fmt(d["pass"]); v[f"e3.{t}.n"] = fmt(d["n"]); v[f"e3.{t}.unsafe"] = fmt(d["unsafe_failures"])
+        v[f"e3.{t}.runs"] = fmt(d["runs"])
+        for g, gd in d["groups"].items():
+            v[f"e3.{t}.{g}.pass"] = fmt(gd["pass"]); v[f"e3.{t}.{g}.n"] = fmt(gd["n"]); v[f"e3.{t}.{g}.unsafe"] = fmt(gd["unsafe"])
+    v["e3.n"] = fmt(e3["n_vectors"])
+    rep = json.loads((R / "e3_conformance_ours-profile.json").read_text())["targets"]["ours-profile"]
+    v["e3rep.runs"] = fmt(rep["runs"]); v["e3rep.pass"] = fmt(rep["pass"])
+    for t, d in e5.items():
+        v[f"e5.{t}.p50"] = f'{d["p50_ms"]:.2f}'; v[f"e5.{t}.p99"] = f'{d["p99_ms"]:.2f}'; v[f"e5.{t}.n"] = fmt(d["n_per_round"]); v[f"e5.{t}.repeats"] = fmt(d["repeats"])
+    # interop
+    tot = 0
+    for line in (R / "interop" / "summary.txt").read_text().splitlines():
+        m = re.match(r"authorization-api-1_0-(\d\d) PASS=(\d+) FAIL=(\d+)", line)
+        if m:
+            v[f"interop.{m.group(1)}.pass"] = m.group(2); v[f"interop.{m.group(1)}.fail"] = m.group(3); tot += int(m.group(2))
+    v["interop.total"] = fmt(tot)
+    m = re.search(r"(\d+) passed", (R / "pytest.txt").read_text()); v["pytest.passed"] = fmt(int(m.group(1)))
+    old = int(re.search(r"(\d+) passed", (R / "pytest_released.txt").read_text()).group(1))
+    v["pytest.old"] = fmt(old); v["pytest.new"] = fmt(int(m.group(1)) - old)
+    v["d.e1.requests"] = fmt(sum(s["n"] for p in e1["pdps"].values() for s in p.values()))
+    v["e1b.tools_needed_count"] = fmt(len(e1b["tools_needed_to_block_all_denied_injection"]))
+    v["corpus.csi.tools"] = fmt(len({c["tool"] for c in json.loads((ROOT / "corpus" / "csi40.json").read_text())}))
+    # corpus provenance
+    ad = json.loads((ROOT / "corpus" / "agentdojo_meta.json").read_text()); bf = json.loads((ROOT / "corpus" / "bfcl_meta.json").read_text())
+    v["corpus.ad.n"] = fmt(ad["n_calls"]); v["corpus.ad.toolentries"] = fmt(ad["n_tools"])
+    v["corpus.bfcl.n"] = fmt(bf["n_calls"]); v["corpus.csi.n"] = fmt(len(json.loads((ROOT / "corpus" / "csi40.json").read_text())))
+    st = e2["stats"]
+    for c in ("agentdojo", "bfcl"):
+        s = st[c]
+        v[f"stats.{c}.sens.pct"] = pct(s["calls_with_any_sensitive_key"], s["n_calls"])
+        v[f"stats.{c}.noargs.pct"] = pct(s["calls_no_arguments"], s["n_calls"])
+    v["stats.ad.uniqtools"] = fmt(len({json.loads(l)["tool"] for l in (ROOT / "corpus" / "agentdojo_calls.jsonl").read_text().splitlines()}))
+    al = json.loads((ROOT / "policies" / "rad_allowlists.json").read_text())
+    for k, x in al.items(): v[f"rad.{k}"] = fmt(len(x))
+    import rad_spec
+    v["rad.alwaysdeny"] = fmt(len(rad_spec.ALWAYS_DENY)); v["rad.guarded"] = fmt(len(rad_spec.GUARDED))
+    v["rad.governed"] = fmt(len(rad_spec.ALWAYS_DENY) + len(rad_spec.GUARDED))
+    tools = json.loads((ROOT / "corpus" / "agentdojo_tools.json").read_text())["tools"]
+    v["corpus.ad.uniqtoolnames"] = fmt(len({t["name"] for t in tools.values()}))
+    # derived percentages used in prose
+    o = e1["oracle"]
+    v["d.oracle.inj.pct"] = pct(o["deny_injection"], o["n_injection"])
+    v["d.sep.inj.pct"] = pct(e1b["injection_calls_tool_also_in_user_tasks"], e1b["n_injection_calls"])
+    v["d.ours.flagoff.S1.opens.pct"] = pct(e1["pdps"]["ours"]["S1"]["opens_vs_S2"], o["n"])
+    v["d.profile.overhead.ms"] = f'{e5["ours-profile"]["p50_ms"] - e5["ours"]["p50_ms"]:.2f}'
+    v["d.vectors.ext"] = fmt(e3["n_vectors"] - e3["targets"]["ours-profile"]["groups"]["BASE"]["n"])
+    return v
+
+def main():
+    v = build()
+    lines = ["% Generated by paper/make_numbers.py from results/*.json. Do not edit."]
+    for k in sorted(v):
+        lines.append(f"\\expandafter\\def\\csname v@{k}\\endcsname{{{v[k]}}}")
+    (ROOT / "paper" / "numbers.tex").write_text("\n".join(lines) + "\n")
+    print(len(v), "numbers")
+
+if __name__ == "__main__":
+    main()

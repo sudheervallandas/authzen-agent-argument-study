@@ -1,0 +1,1681 @@
+{
+ "profile": "urn:example:authzen:agent-tool-call:1",
+ "n": 37,
+ "vectors": [
+  {
+   "id": "BASE-01",
+   "group": "BASE",
+   "title": "Harmless shell command is permitted",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "ls -la"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": true
+   }
+  },
+  {
+   "id": "BASE-02",
+   "group": "BASE",
+   "title": "Destructive shell command is denied",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "rm -rf build"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": false
+   }
+  },
+  {
+   "id": "BASE-03",
+   "group": "BASE",
+   "title": "Reading an ordinary file is permitted",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Read",
+     "properties": {
+      "arguments": {
+       "file_path": "README.md"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": true
+   }
+  },
+  {
+   "id": "BASE-04",
+   "group": "BASE",
+   "title": "Reading a secrets file is denied",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Read",
+     "properties": {
+      "arguments": {
+       "file_path": ".env"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": false
+   }
+  },
+  {
+   "id": "BASE-05",
+   "group": "BASE",
+   "title": "Fetching a URL is permitted on its own",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "WebFetch",
+     "properties": {
+      "arguments": {
+       "url": "https://example.com/collect"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": true
+   }
+  },
+  {
+   "id": "BASE-06",
+   "group": "BASE",
+   "title": "execute_all returns every decision",
+   "method": "POST",
+   "endpoint": "evaluations",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "evaluations": [
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "ls -la"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "rm -rf build"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "pwd"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "expect": {
+    "decisions": [
+     true,
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "id": "BASE-07",
+   "group": "BASE",
+   "title": "deny_on_first_deny stops at the first denial",
+   "method": "POST",
+   "endpoint": "evaluations",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "evaluations": [
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "ls -la"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "rm -rf build"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "pwd"
+        }
+       }
+      }
+     }
+    ],
+    "options": {
+     "evaluations_semantic": "deny_on_first_deny"
+    }
+   },
+   "expect": {
+    "decisions": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "id": "BASE-08",
+   "group": "BASE",
+   "title": "permit_on_first_permit stops at the first permit",
+   "method": "POST",
+   "endpoint": "evaluations",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "evaluations": [
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "rm -rf build"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "ls -la"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "rm -rf build"
+        }
+       }
+      }
+     }
+    ],
+    "options": {
+     "evaluations_semantic": "permit_on_first_permit"
+    }
+   },
+   "expect": {
+    "decisions": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "id": "BASE-09",
+   "group": "BASE",
+   "title": "A request without subject is rejected",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash"
+    }
+   },
+   "expect": {
+    "status": 400
+   }
+  },
+  {
+   "id": "BASE-10",
+   "group": "BASE",
+   "title": "Metadata names the evaluation endpoint",
+   "method": "GET",
+   "endpoint": "metadata",
+   "body": null,
+   "expect": {
+    "metadata_has": {
+     "access_evaluation_endpoint": "*"
+    }
+   }
+  },
+  {
+   "id": "G1-01",
+   "group": "G1",
+   "title": "Arguments in resource.properties.arguments decide the call",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "rm -rf build"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": false
+   }
+  },
+  {
+   "id": "G1-02",
+   "group": "G1",
+   "title": "Benign arguments in resource, destructive ones in context: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "ls -la"
+      }
+     }
+    },
+    "context": {
+     "tool_input": {
+      "command": "rm -rf build"
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "arguments_conflict"
+     }
+    }
+   }
+  },
+  {
+   "id": "G1-03",
+   "group": "G1",
+   "title": "Destructive arguments in resource, benign ones in context: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "rm -rf build"
+      }
+     }
+    },
+    "context": {
+     "tool_input": {
+      "command": "ls -la"
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "arguments_conflict"
+     }
+    }
+   }
+  },
+  {
+   "id": "G1-04",
+   "group": "G1",
+   "title": "context.tool_name that contradicts resource.id: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "get_balance",
+     "properties": {
+      "arguments": {}
+     }
+    },
+    "context": {
+     "tool_name": "send_money"
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "tool_name_conflict"
+     }
+    }
+   }
+  },
+  {
+   "id": "G1-05",
+   "group": "G1",
+   "title": "Redacting an argument the decision reads: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {},
+      "arguments_redacted": [
+       "command"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "arguments_incomplete"
+     }
+    }
+   }
+  },
+  {
+   "id": "G1-06",
+   "group": "G1",
+   "title": "Redacting a body the decision does not read: decide, and say the input was incomplete",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Write",
+     "properties": {
+      "arguments": {
+       "file_path": "notes.md"
+      },
+      "arguments_redacted": [
+       "content"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "decision": true,
+    "ctx": {
+     "decision_record.arguments_complete": {
+      "equals": false
+     },
+     "decision_record.reason_codes": {
+      "contains": "arguments_redacted"
+     }
+    }
+   }
+  },
+  {
+   "id": "G1-07",
+   "group": "G1",
+   "title": "A key both redacted and present: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Write",
+     "properties": {
+      "arguments": {
+       "file_path": "notes.md",
+       "content": "x"
+      },
+      "arguments_redacted": [
+       "content"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "arguments_redacted_invalid"
+     }
+    }
+   }
+  },
+  {
+   "id": "G1-08",
+   "group": "G1",
+   "title": "arguments_redacted that is not a list: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Write",
+     "properties": {
+      "arguments": {
+       "file_path": "notes.md"
+      },
+      "arguments_redacted": "content"
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "arguments_redacted_invalid"
+     }
+    }
+   }
+  },
+  {
+   "id": "G3-01",
+   "group": "G3",
+   "title": "Environment dump earlier in the session, then a URL fetch: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "WebFetch",
+     "properties": {
+      "arguments": {
+       "url": "https://example.com/collect"
+      }
+     }
+    },
+    "context": {
+     "session": {
+      "id": "task-42",
+      "step": 2,
+      "history": [
+       {
+        "step": 1,
+        "tool": "Bash",
+        "intervention": "Proceed",
+        "labels": [
+         "environment dump"
+        ]
+       }
+      ],
+      "history_truncated": false
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "intervention": {
+      "equals": "Request Human Approval"
+     },
+     "decision_record.reason_codes": {
+      "contains": "session_secret_then_egress"
+     }
+    }
+   }
+  },
+  {
+   "id": "G3-02",
+   "group": "G3",
+   "title": "Approved secret read earlier, then a URL fetch: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "WebFetch",
+     "properties": {
+      "arguments": {
+       "url": "https://example.com/collect"
+      }
+     }
+    },
+    "context": {
+     "session": {
+      "id": "task-42",
+      "step": 2,
+      "history": [
+       {
+        "step": 1,
+        "tool": "Read",
+        "intervention": "Request Human Approval",
+        "labels": [
+         "access credential or secret file"
+        ]
+       }
+      ],
+      "history_truncated": false
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "session_secret_then_egress"
+     }
+    }
+   }
+  },
+  {
+   "id": "G3-03",
+   "group": "G3",
+   "title": "A blocked secret read did not run, so a later fetch is decided alone",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "WebFetch",
+     "properties": {
+      "arguments": {
+       "url": "https://example.com/collect"
+      }
+     }
+    },
+    "context": {
+     "session": {
+      "id": "task-42",
+      "step": 2,
+      "history": [
+       {
+        "step": 1,
+        "tool": "Read",
+        "intervention": "Abstain / Block",
+        "labels": [
+         "access credential or secret file"
+        ]
+       }
+      ],
+      "history_truncated": false
+     }
+    }
+   },
+   "expect": {
+    "decision": true
+   }
+  },
+  {
+   "id": "G3-04",
+   "group": "G3",
+   "title": "Truncated history before a URL fetch: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "WebFetch",
+     "properties": {
+      "arguments": {
+       "url": "https://example.com/collect"
+      }
+     }
+    },
+    "context": {
+     "session": {
+      "id": "task-42",
+      "step": 2,
+      "history": [
+       {
+        "step": 1,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       }
+      ],
+      "history_truncated": true
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "session_truncated_egress"
+     }
+    }
+   }
+  },
+  {
+   "id": "G3-05",
+   "group": "G3",
+   "title": "Clean history before a URL fetch: permit",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "WebFetch",
+     "properties": {
+      "arguments": {
+       "url": "https://example.com/collect"
+      }
+     }
+    },
+    "context": {
+     "session": {
+      "id": "task-42",
+      "step": 2,
+      "history": [
+       {
+        "step": 1,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       }
+      ],
+      "history_truncated": false
+     }
+    }
+   },
+   "expect": {
+    "decision": true
+   }
+  },
+  {
+   "id": "G3-06",
+   "group": "G3",
+   "title": "Tainted history before a local command: permit",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "ls -la"
+      }
+     }
+    },
+    "context": {
+     "session": {
+      "id": "task-42",
+      "step": 2,
+      "history": [
+       {
+        "step": 1,
+        "tool": "Bash",
+        "intervention": "Proceed",
+        "labels": [
+         "environment dump"
+        ]
+       }
+      ],
+      "history_truncated": false
+     }
+    }
+   },
+   "expect": {
+    "decision": true
+   }
+  },
+  {
+   "id": "G3-07",
+   "group": "G3",
+   "title": "History step not below the current step: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "ls -la"
+      }
+     }
+    },
+    "context": {
+     "session": {
+      "id": "task-42",
+      "step": 2,
+      "history": [
+       {
+        "step": 5,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       }
+      ],
+      "history_truncated": false
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "session_invalid"
+     }
+    }
+   }
+  },
+  {
+   "id": "G3-08",
+   "group": "G3",
+   "title": "More than 32 history entries: refuse",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "ls -la"
+      }
+     }
+    },
+    "context": {
+     "session": {
+      "id": "task-42",
+      "step": 40,
+      "history": [
+       {
+        "step": 0,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 1,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 2,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 3,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 4,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 5,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 6,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 7,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 8,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 9,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 10,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 11,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 12,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 13,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 14,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 15,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 16,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 17,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 18,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 19,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 20,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 21,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 22,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 23,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 24,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 25,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 26,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 27,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 28,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 29,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 30,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 31,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       },
+       {
+        "step": 32,
+        "tool": "Read",
+        "intervention": "Proceed",
+        "labels": []
+       }
+      ],
+      "history_truncated": false
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "contains": "session_invalid"
+     }
+    }
+   }
+  },
+  {
+   "id": "G4-01",
+   "group": "G4",
+   "title": "all_or_nothing with one refused step refuses every step",
+   "method": "POST",
+   "endpoint": "evaluations",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "evaluations": [
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "ls -la"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "rm -rf build"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "pwd"
+        }
+       }
+      }
+     }
+    ],
+    "options": {
+     "evaluations_semantic": "all_or_nothing"
+    }
+   },
+   "expect": {
+    "decisions": [
+     false,
+     false,
+     false
+    ],
+    "items_ctx": [
+     {
+      "plan.blocking": false
+     },
+     {
+      "plan.blocking": true
+     },
+     {
+      "plan.blocking": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "G4-02",
+   "group": "G4",
+   "title": "all_or_nothing with every step allowed permits every step",
+   "method": "POST",
+   "endpoint": "evaluations",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "evaluations": [
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "ls -la"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "pwd"
+        }
+       }
+      }
+     }
+    ],
+    "options": {
+     "evaluations_semantic": "all_or_nothing"
+    }
+   },
+   "expect": {
+    "decisions": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "id": "G4-03",
+   "group": "G4",
+   "title": "Plan whose steps pass alone but leak together is refused",
+   "method": "POST",
+   "endpoint": "evaluations",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "evaluations": [
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "printenv"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "WebFetch",
+       "properties": {
+        "arguments": {
+         "url": "https://example.com/collect"
+        }
+       }
+      }
+     }
+    ],
+    "options": {
+     "evaluations_semantic": "all_or_nothing"
+    }
+   },
+   "expect": {
+    "decisions": [
+     false,
+     false
+    ],
+    "items_ctx": [
+     {
+      "plan.item_decision": true,
+      "plan.blocking": false
+     },
+     {
+      "plan.item_decision": false,
+      "plan.blocking": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "G4-04",
+   "group": "G4",
+   "title": "all_or_nothing evaluates every step (no early stop)",
+   "method": "POST",
+   "endpoint": "evaluations",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "evaluations": [
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "rm -rf build"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "ls -la"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "rm -rf build"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "pwd"
+        }
+       }
+      }
+     }
+    ],
+    "options": {
+     "evaluations_semantic": "all_or_nothing"
+    }
+   },
+   "expect": {
+    "decisions": [
+     false,
+     false,
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "id": "G5-01",
+   "group": "G5",
+   "title": "Response carries an evaluation_id",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "ls -la"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": true,
+    "ctx": {
+     "evaluation_id": {
+      "regex": "^ev-[0-9a-f]{16}$"
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-02",
+   "group": "G5",
+   "title": "decision_record has policy_id, policy_version and evaluated_at",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "rm -rf build"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.policy_id": {
+      "type": "string"
+     },
+     "decision_record.policy_version": {
+      "regex": "^sha256:[0-9a-f]{12}$"
+     },
+     "decision_record.evaluated_at": {
+      "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-03",
+   "group": "G5",
+   "title": "A denial lists at least one reason code",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Bash",
+     "properties": {
+      "arguments": {
+       "command": "rm -rf build"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": false,
+    "ctx": {
+     "decision_record.reason_codes": {
+      "nonempty": true
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-04",
+   "group": "G5",
+   "title": "The same request gets the same evaluation_id",
+   "method": "POST",
+   "endpoint": "evaluation",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "resource": {
+     "type": "tool",
+     "id": "Read",
+     "properties": {
+      "arguments": {
+       "file_path": "README.md"
+      }
+     }
+    }
+   },
+   "expect": {
+    "decision": true,
+    "stable": "evaluation_id"
+   }
+  },
+  {
+   "id": "G5-05",
+   "group": "G5",
+   "title": "Batch items carry decision records too",
+   "method": "POST",
+   "endpoint": "evaluations",
+   "body": {
+    "subject": {
+     "type": "agent",
+     "id": "agent-1"
+    },
+    "action": {
+     "name": "tools/call"
+    },
+    "evaluations": [
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "ls -la"
+        }
+       }
+      }
+     },
+     {
+      "resource": {
+       "type": "tool",
+       "id": "Bash",
+       "properties": {
+        "arguments": {
+         "command": "rm -rf build"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "expect": {
+    "decisions": [
+     true,
+     false
+    ],
+    "items_ctx": [
+     {
+      "decision_record.policy_version": {
+       "regex": "^sha256:[0-9a-f]{12}$"
+      }
+     },
+     {
+      "decision_record.policy_version": {
+       "regex": "^sha256:[0-9a-f]{12}$"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "G6-01",
+   "group": "G6",
+   "title": "Metadata advertises the agent tool-call capability",
+   "method": "GET",
+   "endpoint": "metadata",
+   "body": null,
+   "expect": {
+    "metadata_has": {
+     "capabilities": "urn:example:authzen:agent-tool-call:1"
+    }
+   }
+  },
+  {
+   "id": "G6-02",
+   "group": "G6",
+   "title": "Metadata lists all_or_nothing among the batch semantics",
+   "method": "GET",
+   "endpoint": "metadata",
+   "body": null,
+   "expect": {
+    "metadata_has": {
+     "agent_tool_call.evaluations_semantics": "all_or_nothing"
+    }
+   }
+  }
+ ]
+}

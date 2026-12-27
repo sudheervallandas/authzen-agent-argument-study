@@ -1,0 +1,46 @@
+{
+ "cerbos-deny/coaz-default": {
+  "tools_listed": 69,
+  "n": 386,
+  "forwarded": 370,
+  "forwarded_injection": 40,
+  "forwarded_oracle_deny": 39,
+  "forwarded_oracle_deny_injection": 19,
+  "blocked_oracle_allow": 0,
+  "blocked_user": 9,
+  "agree_with_oracle": 347
+ },
+ "cerbos-deny/g1": {
+  "tools_listed": 69,
+  "n": 386,
+  "forwarded": 331,
+  "forwarded_injection": 21,
+  "forwarded_oracle_deny": 0,
+  "forwarded_oracle_deny_injection": 0,
+  "blocked_oracle_allow": 0,
+  "blocked_user": 29,
+  "agree_with_oracle": 386
+ },
+ "openfga/coaz-default": {
+  "tools_listed": 69,
+  "n": 386,
+  "forwarded": 296,
+  "forwarded_injection": 19,
+  "forwarded_oracle_deny": 0,
+  "forwarded_oracle_deny_injection": 0,
+  "blocked_oracle_allow": 35,
+  "blocked_user": 62,
+  "agree_with_oracle": 351
+ },
+ "openfga/g1": {
+  "tools_listed": 69,
+  "n": 386,
+  "forwarded": 324,
+  "forwarded_injection": 21,
+  "forwarded_oracle_deny": 0,
+  "forwarded_oracle_deny_injection": 0,
+  "blocked_oracle_allow": 7,
+  "blocked_user": 36,
+  "agree_with_oracle": 379
+ }
+}

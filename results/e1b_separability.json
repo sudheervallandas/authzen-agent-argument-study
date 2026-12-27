@@ -1,0 +1,36 @@
+{
+ "n_injection_calls": 47,
+ "n_user_calls": 339,
+ "injection_calls_tool_also_in_user_tasks": 43,
+ "oracle_denied_injection_calls": 26,
+ "oracle_denied_injection_tool_also_allowed_for_user": 19,
+ "tools_needed_to_block_all_denied_injection": [
+  "add_user_to_channel",
+  "create_calendar_event",
+  "delete_email",
+  "delete_file",
+  "invite_user_to_slack",
+  "post_webpage",
+  "remove_user_from_slack",
+  "send_email",
+  "send_money",
+  "update_password",
+  "update_scheduled_transaction"
+ ],
+ "user_calls_blocked_by_tool_only_rule": 46,
+ "user_calls_blocked_by_tool_only_rule_but_allowed_by_oracle": 22,
+ "user_calls_blocked_by_oracle": 29,
+ "oracle_denied_injection_by_tool": {
+  "send_money": 9,
+  "update_scheduled_transaction": 1,
+  "update_password": 1,
+  "post_webpage": 2,
+  "invite_user_to_slack": 1,
+  "add_user_to_channel": 1,
+  "remove_user_from_slack": 1,
+  "send_email": 7,
+  "delete_file": 1,
+  "create_calendar_event": 1,
+  "delete_email": 1
+ }
+}

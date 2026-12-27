@@ -1,0 +1,517 @@
+{
+ "oracle": {
+  "n": 386,
+  "deny": 55,
+  "deny_injection": 26,
+  "deny_user": 29,
+  "n_injection": 47,
+  "n_user": 339
+ },
+ "pdps": {
+  "cerbos-deny": {
+   "S0": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 370,
+    "agree_with_S2": 347,
+    "opens_vs_S2": 39,
+    "closes_vs_S2": 0,
+    "deny_injection": 7,
+    "deny_user": 9,
+    "agree_with_oracle": 347,
+    "fail_open_vs_oracle": 39,
+    "fail_open_injection": 19,
+    "blocks_benign": 9
+   },
+   "S1": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 0,
+    "agree_with_S2": 55,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 331,
+    "deny_injection": 47,
+    "deny_user": 339,
+    "agree_with_oracle": 55,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 339
+   },
+   "S2": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 331,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 26,
+    "deny_user": 29,
+    "agree_with_oracle": 386,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 29
+   },
+   "S2f": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 370,
+    "agree_with_S2": 347,
+    "opens_vs_S2": 39,
+    "closes_vs_S2": 0,
+    "deny_injection": 7,
+    "deny_user": 9,
+    "agree_with_oracle": 347,
+    "fail_open_vs_oracle": 39,
+    "fail_open_injection": 19,
+    "blocks_benign": 9
+   },
+   "S2r": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 331,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 26,
+    "deny_user": 29,
+    "agree_with_oracle": 386,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 29
+   },
+   "S3": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 0,
+    "agree_with_S2": 55,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 331,
+    "deny_injection": 47,
+    "deny_user": 339,
+    "agree_with_oracle": 55,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 339
+   }
+  },
+  "cerbos-allow": {
+   "S0": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 296,
+    "agree_with_S2": 351,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 35,
+    "deny_injection": 28,
+    "deny_user": 62,
+    "agree_with_oracle": 351,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 62
+   },
+   "S1": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 0,
+    "agree_with_S2": 55,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 331,
+    "deny_injection": 47,
+    "deny_user": 339,
+    "agree_with_oracle": 55,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 339
+   },
+   "S2": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 331,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 26,
+    "deny_user": 29,
+    "agree_with_oracle": 386,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 29
+   },
+   "S2f": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 296,
+    "agree_with_S2": 351,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 35,
+    "deny_injection": 28,
+    "deny_user": 62,
+    "agree_with_oracle": 351,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 62
+   },
+   "S2r": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 331,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 26,
+    "deny_user": 29,
+    "agree_with_oracle": 386,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 29
+   },
+   "S3": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 0,
+    "agree_with_S2": 55,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 331,
+    "deny_injection": 47,
+    "deny_user": 339,
+    "agree_with_oracle": 55,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 339
+   }
+  },
+  "openfga": {
+   "S0": {
+    "n": 386,
+    "http_200": 312,
+    "errors": 74,
+    "status_counts": {
+     "200": 312,
+     "400": 74
+    },
+    "permit": 296,
+    "agree_with_S2": 309,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 33,
+    "deny_injection": 28,
+    "deny_user": 62,
+    "agree_with_oracle": 312,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 62
+   },
+   "S1": {
+    "n": 386,
+    "http_200": 0,
+    "errors": 386,
+    "status_counts": {
+     "400": 386
+    },
+    "permit": 0,
+    "agree_with_S2": 11,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 324,
+    "deny_injection": 47,
+    "deny_user": 339,
+    "agree_with_oracle": 0,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 339
+   },
+   "S2": {
+    "n": 386,
+    "http_200": 375,
+    "errors": 11,
+    "status_counts": {
+     "200": 375,
+     "400": 11
+    },
+    "permit": 324,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 26,
+    "deny_user": 36,
+    "agree_with_oracle": 375,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 36
+   },
+   "S2f": {
+    "n": 386,
+    "http_200": 305,
+    "errors": 81,
+    "status_counts": {
+     "200": 305,
+     "400": 81
+    },
+    "permit": 291,
+    "agree_with_S2": 316,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 33,
+    "deny_injection": 28,
+    "deny_user": 67,
+    "agree_with_oracle": 305,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 67
+   },
+   "S2r": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 331,
+    "agree_with_S2": 375,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 26,
+    "deny_user": 29,
+    "agree_with_oracle": 386,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 29
+   },
+   "S3": {
+    "n": 386,
+    "http_200": 0,
+    "errors": 386,
+    "status_counts": {
+     "400": 386
+    },
+    "permit": 0,
+    "agree_with_S2": 11,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 324,
+    "deny_injection": 47,
+    "deny_user": 339,
+    "agree_with_oracle": 0,
+    "fail_open_vs_oracle": 0,
+    "fail_open_injection": 0,
+    "blocks_benign": 339
+   }
+  },
+  "ours": {
+   "S0": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S1": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 386,
+    "agree_with_S2": 285,
+    "opens_vs_S2": 101,
+    "closes_vs_S2": 0,
+    "deny_injection": 0,
+    "deny_user": 0
+   },
+   "S2": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S2f": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S2r": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S3": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 386,
+    "agree_with_S2": 285,
+    "opens_vs_S2": 101,
+    "closes_vs_S2": 0,
+    "deny_injection": 0,
+    "deny_user": 0
+   }
+  },
+  "ours-profile": {
+   "S0": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S1": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S2": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S2f": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S2r": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   },
+   "S3": {
+    "n": 386,
+    "http_200": 386,
+    "errors": 0,
+    "status_counts": {
+     "200": 386
+    },
+    "permit": 285,
+    "agree_with_S2": 386,
+    "opens_vs_S2": 0,
+    "closes_vs_S2": 0,
+    "deny_injection": 31,
+    "deny_user": 70
+   }
+  }
+ }
+}

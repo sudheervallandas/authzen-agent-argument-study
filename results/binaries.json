@@ -1,0 +1,17 @@
+{
+ "cerbos_0.58.0_Linux_x86_64.tar.gz": {
+  "sha256": "df958663827300e70c7fe2f95867a8291f4f4b9c99524b46762b7b62bbcaf0d9",
+  "published": "df958663827300e70c7fe2f95867a8291f4f4b9c99524b46762b7b62bbcaf0d9",
+  "match": true
+ },
+ "openfga_1.23.1_linux_amd64.tar.gz": {
+  "sha256": "57a3d933d4b1545279b5a5503acc72a45de90a68f915745b8a4e27d4f7f97545",
+  "published": "57a3d933d4b1545279b5a5503acc72a45de90a68f915745b8a4e27d4f7f97545",
+  "match": true
+ },
+ "agentgateway-linux-amd64 (1.8.1)": {
+  "sha256": "69ed119d794b772eaeab84e7384043a8557c3b336c7a1988284ad682549bb191",
+  "published": "69ed119d794b772eaeab84e7384043a8557c3b336c7a1988284ad682549bb191",
+  "match": true
+ }
+}

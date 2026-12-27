@@ -1,0 +1,44 @@
+[
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:Bash",
+  "condition": {
+   "name": "shell_ok"
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:Read",
+  "condition": {
+   "name": "path_ok"
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:Write",
+  "condition": {
+   "name": "path_ok"
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:Edit",
+  "condition": {
+   "name": "path_ok"
+  }
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:WebFetch"
+ },
+ {
+  "user": "agent:*",
+  "relation": "tools/call",
+  "object": "tool:get_balance"
+ }
+]

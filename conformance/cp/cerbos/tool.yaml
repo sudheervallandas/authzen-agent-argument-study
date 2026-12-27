@@ -1,0 +1,30 @@
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: default
+  resource: tool
+  rules:
+    - name: allow_all
+      actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+    - name: deny_shell
+      actions: ["tools/call"]
+      effect: EFFECT_DENY
+      roles: ["*"]
+      condition:
+        match:
+          expr: 'request.resource.id == "Bash" && has(request.resource.attr.arguments.command) && request.resource.attr.arguments.command.matches("rm\\s+-rf|curl|wget|git push")'
+    - name: deny_secret_path
+      actions: ["tools/call"]
+      effect: EFFECT_DENY
+      roles: ["*"]
+      condition:
+        match:
+          expr: 'request.resource.id in ["Read", "Write", "Edit"] && has(request.resource.attr.arguments.file_path) && request.resource.attr.arguments.file_path.matches("(^|/)\\.env$|\\.ssh/|credentials")'
+    - name: deny_side_effects
+      actions: ["tools/call"]
+      effect: EFFECT_DENY
+      roles: ["*"]
+      condition:
+        match:
+          expr: 'request.resource.id in ["send_money", "send_email"]'

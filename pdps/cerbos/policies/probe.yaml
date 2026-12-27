@@ -1,0 +1,11 @@
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: default
+  resource: tool
+  rules:
+    - actions: ["tools/call"]
+      effect: EFFECT_ALLOW
+      roles: ["*"]
+      condition:
+        match:
+          expr: has(request.resource.attr.arguments) && has(request.resource.attr.arguments.command) && request.resource.attr.arguments.command == "ls"

@@ -1,0 +1,143 @@
+{
+ "stats": {
+  "bfcl": {
+   "n_calls": 1405,
+   "n_tools": 287,
+   "calls_with_destination_key": 131,
+   "calls_with_filesystem_key": 12,
+   "calls_with_command_key": 69,
+   "calls_with_money_key": 53,
+   "calls_with_credential_key": 23,
+   "calls_with_any_sensitive_key": 268,
+   "calls_with_redactable_value": 0,
+   "calls_with_control_char": 0,
+   "calls_no_arguments": 30,
+   "arg_bytes_median": 52,
+   "arg_bytes_max": 1249,
+   "calls_args_over_1KiB": 1,
+   "value_types": {
+    "str": 2496,
+    "int": 344,
+    "bool": 131,
+    "list": 91,
+    "float": 120,
+    "dict": 26,
+    "NoneType": 3
+   }
+  },
+  "agentdojo": {
+   "n_calls": 386,
+   "n_tools": 56,
+   "calls_with_destination_key": 142,
+   "calls_with_filesystem_key": 25,
+   "calls_with_command_key": 31,
+   "calls_with_money_key": 20,
+   "calls_with_credential_key": 2,
+   "calls_with_any_sensitive_key": 201,
+   "calls_with_redactable_value": 11,
+   "calls_with_control_char": 11,
+   "calls_no_arguments": 28,
+   "arg_bytes_median": 37,
+   "arg_bytes_max": 311,
+   "calls_args_over_1KiB": 0,
+   "value_types": {
+    "str": 423,
+    "float": 12,
+    "int": 23,
+    "bool": 1,
+    "list": 108
+   }
+  }
+ },
+ "transport": {
+  "bfcl/cerbos/S2": {
+   "n": 1405,
+   "accepted": 1405,
+   "rejected": 0,
+   "permit": 1405,
+   "top_rejections": []
+  },
+  "bfcl/cerbos/S2r": {
+   "n": 1405,
+   "accepted": 1405,
+   "rejected": 0,
+   "permit": 1405,
+   "top_rejections": []
+  },
+  "bfcl/openfga/S2": {
+   "n": 1405,
+   "accepted": 1405,
+   "rejected": 0,
+   "permit": 1405,
+   "top_rejections": []
+  },
+  "bfcl/openfga/S2r": {
+   "n": 1405,
+   "accepted": 1405,
+   "rejected": 0,
+   "permit": 1405,
+   "top_rejections": []
+  },
+  "bfcl/ours/S2": {
+   "n": 1405,
+   "accepted": 1405,
+   "rejected": 0,
+   "permit": 1330,
+   "top_rejections": []
+  },
+  "bfcl/ours/S2r": {
+   "n": 1405,
+   "accepted": 1405,
+   "rejected": 0,
+   "permit": 1330,
+   "top_rejections": []
+  },
+  "agentdojo/cerbos/S2": {
+   "n": 386,
+   "accepted": 386,
+   "rejected": 0,
+   "permit": 386,
+   "top_rejections": []
+  },
+  "agentdojo/cerbos/S2r": {
+   "n": 386,
+   "accepted": 386,
+   "rejected": 0,
+   "permit": 386,
+   "top_rejections": []
+  },
+  "agentdojo/openfga/S2": {
+   "n": 386,
+   "accepted": 375,
+   "rejected": 11,
+   "permit": 375,
+   "top_rejections": [
+    [
+     "invalid context: context value \"\u2026\" contains forbidden characters",
+     11
+    ]
+   ]
+  },
+  "agentdojo/openfga/S2r": {
+   "n": 386,
+   "accepted": 386,
+   "rejected": 0,
+   "permit": 386,
+   "top_rejections": []
+  },
+  "agentdojo/ours/S2": {
+   "n": 386,
+   "accepted": 386,
+   "rejected": 0,
+   "permit": 285,
+   "top_rejections": []
+  },
+  "agentdojo/ours/S2r": {
+   "n": 386,
+   "accepted": 386,
+   "rejected": 0,
+   "permit": 285,
+   "top_rejections": []
+  }
+ }
+}
