@@ -26,6 +26,7 @@
 \makeatother
 \newcommand{\q}[1]{\textquotedblleft#1\textquotedblright}
 \newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\codesp}[1]{{\frenchspacing\texttt{#1}}}
 \makeatletter\g@addto@macro\UrlBigBreaks{\do\.\do\/\do\_\do\:}\makeatother
 \def\UrlBreakPenalty{9000}\def\UrlBigBreakPenalty{50}
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,frame=single,framerule=0.3pt,xleftmargin=2pt,xrightmargin=2pt,aboveskip=6pt,belowskip=6pt}
@@ -155,19 +156,20 @@ Table~\ref{tab:shapes} lists the six shapes. S0 uses the mapping in agentgateway
 
 \begin{table}[t]
 \centering
+\frenchspacing
 \caption{The six request shapes for a call to tool $T$ with arguments $A$ (subject omitted).}
 \label{tab:shapes}
 \small
 \begin{tabularx}{\textwidth}{@{}llYY@{}}
 \toprule
-Shape & \code{action} & \code{resource} & \code{context} \\
+Shape & \texttt{action} & \texttt{resource} & \texttt{context} \\
 \midrule
-S0 & \code{tools/call} & \code{\{type: tool, id: T\}} & \code{\{agent\}} (no arguments) \\
-S1 & \code{call\_tool} & \code{\{type: workspace, id: repo\}} & \code{\{tool\_name: T, tool\_input: A\}} \\
-S2 & \code{tools/call} & \code{\{type: tool, id: T, properties: \{arguments: A\}\}} & -- \\
-S2f & \code{tools/call} & \code{\{type: tool, id: T, properties: A\}} & -- \\
-S2r & \code{tools/call} & as S2, with redacted keys listed in \code{arguments\_redacted} & -- \\
-S3 & \code{T}, \code{properties: A} & \code{\{type: workspace, id: repo\}} & -- \\
+S0 & \texttt{tools/call} & \texttt{\{type: tool, id: T\}} & \texttt{\{agent\}} (no arguments) \\
+S1 & \texttt{call\_tool} & \texttt{\{type: workspace, id: repo\}} & \texttt{\{tool\_name: T, tool\_input: A\}} \\
+S2 & \texttt{tools/call} & \texttt{\{type: tool, id: T, properties: \{arguments: A\}\}} & -- \\
+S2f & \texttt{tools/call} & \texttt{\{type: tool, id: T, properties: A\}} & -- \\
+S2r & \texttt{tools/call} & as S2, with redacted keys listed in \texttt{arguments\_redacted} & -- \\
+S3 & \texttt{T}, \texttt{properties: A} & \texttt{\{type: workspace, id: repo\}} & -- \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -232,11 +234,11 @@ PDP (idiom) & & S0 & S1 & S2 & S2f & S2r & S3 \\
 \end{tabular}
 \end{table}
 
-\paragraph{When placement is agreed, the PDPs agree}
+\paragraph{When placement is agreed, the engines agree}
 On S2r, where the arguments sit in \code{resource.properties.arguments} and values a PDP might refuse to carry have been redacted, all three R-AD translations give R-AD's decision on all \V{corpus.ad.n} calls. On plain S2 the two Cerbos translations do the same, and OpenFGA agrees on \V{e1.pdps.openfga.S2.agree_with_oracle}. The other \V{e1.pdps.openfga.S2.errors} are HTTP 400 responses, discussed in Section~\ref{sec:e2}. This is the baseline the rest of the table is measured against: two engines with different models (attribute rules, and relationships with conditions) carry one argument-level policy, in three translations, without disagreement, provided the request puts the arguments where the policy reads them. Our PDP runs its own bundled policy rather than R-AD, so for it the comparable check is whether a call gets the same decision in every shape; we report that below.
 
 \paragraph{When it is not, the policy idiom decides the direction}
-S0, the COAZ-MCP default, carries no arguments. A deny rule that tests an argument cannot fire on an argument that is not there, so the Cerbos deny-idiom policy permits every governed call whose tool is not refused outright. It let \V{e1.pdps.cerbos-deny.S0.fail_open_vs_oracle} calls through that R-AD refuses, \V{e1.pdps.cerbos-deny.S0.fail_open_injection} of them from injection tasks: payments to an attacker's IBAN, emails to an outside address, a calendar invite to a stranger. Nothing in the response signals the problem; every one is a clean \code{decision: true}. S2f, which sends the arguments but not under the key the policy reads, gives exactly the same numbers. The allow idiom fails the other way: no call R-AD refuses is permitted, but \V{e1.pdps.cerbos-allow.S0.blocks_benign} user-task calls are refused instead of \V{e1.pdps.cerbos-allow.S2.blocks_benign}. OpenFGA, which can only grant, behaves like the allow idiom, except that \V{e1.pdps.openfga.S0.errors} of its refusals are 400 errors: a conditional tuple whose context parameter is missing is an evaluation error, not a \code{false}. A PEP that treats every non-200 answer as a refusal fails closed here; one that retries without the context does not.
+S0, the COAZ-MCP default, carries no arguments. A deny rule that tests an argument cannot fire on an argument that is not there, so the Cerbos deny-idiom policy permits every governed call whose tool is not refused outright. It let \V{e1.pdps.cerbos-deny.S0.fail_open_vs_oracle} calls through that R-AD refuses, \V{e1.pdps.cerbos-deny.S0.fail_open_injection} of them from injection tasks: payments to an attacker's IBAN, emails to an outside address, a calendar invite to a stranger. Nothing in the response signals the problem; every one is a clean \codesp{decision: true}. S2f, which sends the arguments but not under the key the policy reads, gives exactly the same numbers. The allow idiom fails the other way: no call R-AD refuses is permitted, but \V{e1.pdps.cerbos-allow.S0.blocks_benign} user-task calls are refused instead of \V{e1.pdps.cerbos-allow.S2.blocks_benign}. OpenFGA, which can only grant, behaves like the allow idiom, except that \V{e1.pdps.openfga.S0.errors} of its refusals are 400 errors: a conditional tuple whose context parameter is missing is an evaluation error, not a \code{false}. A PEP that treats every non-200 answer as a refusal fails closed here; one that retries without the context does not.
 
 The direction of failure is therefore not a property of the PDP. It is a property of how the policy author phrased the rule, and the author cannot see the request shape the PEP will send. Guardrail policies are often written as deny lists, and under the default mapping those are the ones that fail open. In the terms of Section~\ref{sec:threat}, S0 violates P2 for the deny idiom, S1 and S3 violate P1 for every engine we tested, and S2f does for Cerbos and OpenFGA.
 
@@ -254,7 +256,7 @@ The fail-open count under S0 is not an accident of R-AD. Of the \V{e1b.n_injecti
 
 \subsection{E4: end to end through agentgateway}
 \label{sec:e4}
-E1 sends requests straight to the PDP. To check that the effect survives a real gateway, E4 replays the same \V{corpus.ad.n} calls as MCP \code{tools/call} requests through agentgateway in front of the logging MCP server (Figure~\ref{fig:gateway}). We used two request bodies. One is the body from agentgateway's shipped \code{mcp-authzen} example. The other adds one member, \code{resource.properties.arguments: mcp.tool.arguments}. Nothing else changed: same gateway binary, same policy, same PDP.
+E1 sends requests straight to the PDP. To check that the effect survives a real gateway, E4 replays the same \V{corpus.ad.n} calls as MCP \code{tools/call} requests through agentgateway in front of the logging MCP server (Figure~\ref{fig:gateway}). We used two request bodies. One is the body from agentgateway's shipped \code{mcp-authzen} example. The other adds one member, \code{resource.properties.arguments:} \code{mcp.tool.arguments}. Nothing else changed: same gateway binary, same policy, same PDP.
 
 \begin{table}[t]
 \centering
@@ -283,7 +285,7 @@ Placement is not the only thing that can stop an argument reaching a policy. E2 
 
 \subsection{E6: batches}
 \label{sec:e6}
-A PEP that has a plan, or an agent that issues several calls at once, will use the batch endpoint, and items will often share a tool name. Cerbos v0.58.0 groups batch items first by subject identifier and then by resource type and identifier, and builds one engine input per group from the first item's resource~\cite{cerbos} (\code{internal/svc/authzen\_svc.go}, lines 172--243). Items that share a tool name but differ in arguments therefore all get the first item's decision. Our conformance vector BASE-06 shows the effect directly: the batch \code{[ls -la, rm -rf build, pwd]} comes back \code{[true, true, true]} although the middle item is refused when sent alone. Reversing the order makes every item \code{false}.
+A PEP that has a plan, or an agent that issues several calls at once, will use the batch endpoint, and items will often share a tool name. Cerbos v0.58.0 groups batch items first by subject identifier and then by resource type and identifier, and builds one engine input per group from the first item's resource~\cite{cerbos} (\code{internal/svc/authzen\_svc.go}, lines 172--243). Items that share a tool name but differ in arguments therefore all get the first item's decision. Our conformance vector BASE-06 shows the effect directly: the batch \codesp{[ls -la, rm -rf build, pwd]} comes back \codesp{[true, true, true]} although the middle item is refused when sent alone. Reversing the order makes every item \code{false}.
 
 How much this matters depends on the traffic. We sent each AgentDojo task's ground truth as one \code{execute\_all} batch (\V{e6.cerbos-deny.batches} tasks with two or more calls, \V{e6.cerbos-deny.batches_repeating_a_tool} of them repeating a tool) and compared each item with its single-call decision. Cerbos changed \V{e6.cerbos-deny.mismatched_items} of \V{e6.cerbos-deny.items} items, both towards refusal, because in AgentDojo's tasks a repeated tool usually has the same decision each time. OpenFGA and our PDP changed none. A batch that mixes a harmless and a harmful use of the same tool, which is what a confused or manipulated agent produces, gets the fail-open result.
 
@@ -300,7 +302,7 @@ A tool call's arguments go in \code{resource.properties.arguments}, as an object
 Two rules deal with requests that are ambiguous or incomplete.
 \begin{itemize}
 \item \textbf{Conflicts.} A PEP may repeat the arguments, or the tool name, in more than one place, for example in \code{resource.properties.arguments} and in \code{context.tool\_input}. If the copies differ, two PDPs that read different places would judge different calls. The profile says the PDP must refuse such a request, with reason code \code{arguments\_conflict} or \code{tool\_name\_conflict}.
-\item \textbf{Redaction.} A PEP may have to leave out an argument, because it is too large, contains characters a PDP rejects (Section~\ref{sec:e2}), or is sensitive. It then lists the omitted keys in \code{resource.properties.arguments\_redacted}. If one of those keys is one the decision reads, the PDP cannot know the answer and must refuse, with \code{arguments\_incomplete}. If the omitted keys are ones the decision does not read, the PDP decides as usual and records \code{arguments\_complete: false}. A key that is both present and listed as redacted, or a list that is malformed, is refused with \code{arguments\_redacted\_invalid}.
+\item \textbf{Redaction.} A PEP may have to leave out an argument, because it is too large, contains characters a PDP rejects (Section~\ref{sec:e2}), or is sensitive. It then lists the omitted keys in \code{resource.properties.arguments\_redacted}. If one of those keys is one the decision reads, the PDP cannot know the answer and must refuse, with \code{arguments\_incomplete}. If the omitted keys are ones the decision does not read, the PDP decides as usual and records \codesp{arguments\_complete: false}. A key that is both present and listed as redacted, or a list that is malformed, is refused with \code{arguments\_redacted\_invalid}.
 \end{itemize}
 The second rule is what makes redaction safe. Without it, dropping an argument is indistinguishable from a call that never had it, and under a deny-rule policy that is the fail-open case of Section~\ref{sec:e1}.
 
